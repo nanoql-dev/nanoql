@@ -12,6 +12,8 @@ below).
   pace and which version gets fixes; and in the curves guide,
   [a helper of your own](docs/rates/curves.md#a-helper-of-your-own), a rate helper written outside the library: a
   negotiable certificate of deposit derived from `RelativeDateRateHelper`, with its example and tests (#30).
+- **Adding to the extensions,** in [the contributing guide](CONTRIBUTING.md#adding-to-the-extensions): where code of
+  your own goes, its header, its tests, and how it reaches the bindings.
 
 ## [2.3.1] - 2026-11-09
 

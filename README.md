@@ -21,8 +21,8 @@ release's changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Principles
 
-- **Stateless in structure.** Inputs are immutable records; models, calibration and pricers are static functions.
-  The same inputs always give the same outputs, and calls are safe to run in parallel.
+- **Stateless in structure.** Inputs and models are immutable; engines and calibration are static functions, and
+  pricers are stateless. The same inputs always give the same outputs, and calls are safe to run in parallel.
 - **Conventions as data.** Calendars, day counts, currencies, indexes and the instrument builders' defaults are XML
   records that a desk can read, override and version, so changing one is a data change, not a code change (see
   [docs/conventions.md](docs/conventions.md)).

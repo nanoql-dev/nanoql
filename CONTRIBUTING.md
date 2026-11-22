@@ -10,9 +10,37 @@ against QuantLib. Anything QuantLib lacks (a new convention, model or feature) g
 
 - One nanoql type per QuantLib class, with the same name where possible.
 - Each ported file records the upstream path and the QuantLib release tag it came from.
-- No observers, lazy objects or global state: inputs are immutable records; models and pricers are static functions.
+- No observers, lazy objects or global state: inputs and models are immutable; engines are static functions, and
+  pricers are stateless.
 - Results must match QuantLib's test vectors within the tolerance in docs/porting-playbook.md; the test suite
   blocks the merge otherwise.
+
+## Adding to the extensions
+
+Code of your own, for what QuantLib lacks, goes into `src/NanoQL.Extensions/`, in a folder for its area
+(`Conventions/`, `Coupons/`, `Instruments/` or a new one), its namespace `NanoQL.Extensions.<Area>` from the
+first-level folder alone.
+
+- **Design:** the core's rules hold (docs/porting-playbook.md §2): immutable inputs, the evaluation context passed in,
+  engines as static functions and pricers stateless, public classes sealed unless they're meant as bases, and one
+  type per file, named after it. A type can derive from the core's extension points (§2.4).
+- **Header:** only `SPDX-FileCopyrightText: <year> The nanoql Authors` and `SPDX-License-Identifier: Apache-2.0`, with
+  no Upstream line, and the file listed in `tools/no-upstream.txt`, by its path or a glob, or the licensing gate
+  fails it. `Conventions/**` and both test folders below are listed already.
+- **Tests:** its own behaviour (refusals, invariants, round trips) in `tests/NanoQL.Tests/Extensions/`, namespace
+  `NanoQL.Tests.Extensions`. With no QuantLib result to check against, the values its published source gives (a
+  calendar's dates, an index's fixings) go in `tests/NanoQL.Tests/Reference/`, namespace `NanoQL.Tests.Reference`,
+  each test citing the source and the class carrying `[Trait("Oracle", "Reference")]`, which no other folder's class
+  carries.
+- **Bindings:** a new public type or member crosses to C, C++ and Python through the generated bindings, or is listed
+  in `bindings/coverage.md` with why it doesn't, so the bindings' check fails until they're regenerated. Excel holds
+  the types on `bindings/excel/list.json`, so a new type reaches it once listed there with its task (docs/excel.md).
+  Both checks are under "Bindings" and "Excel" in Running the gates yourself.
+- **Experimental:** a new API may start as `[Experimental("NQL0001")]`, free to change in any release
+  (docs/concepts.md).
+- **A port from QLNet** follows §1's QLNet rules instead: QLNet's header, the folder and namespace that
+  `tools/porting-map.json`'s `qlnet` section gives, its tests under `tests/NanoQL.Tests/QLNet/`, and the coverage
+  gate's QLNet run (§8).
 
 ## Code that may not be ported
 
