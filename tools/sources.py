@@ -125,6 +125,29 @@ def load_table(root):
         return json.load(f)
 
 
+def pins(table):
+    """The name table's QuantLib pins: (the pin, the previous pin or None). The previous pin is set while a move to a
+    new QuantLib release is open: a file's Upstream line names either, and each check reads the file against its own
+    pin's tree."""
+    return table["pin"], table.get("previousPin")
+
+
+def pin_version(pin):
+    """A pin's QuantLib version, as ql/version.hpp's QL_VERSION and the vector files' "quantlib" give it: v1.44 is
+    1.44."""
+    return pin[1:] if pin.startswith("v") else pin
+
+
+def ql_version(ql_root):
+    """QL_VERSION as a QuantLib tree's ql/version.hpp defines it, or None when the tree has no such line."""
+    try:
+        text = ql_read(ql_root, "ql/version.hpp")
+    except OSError:
+        return None
+    m = re.search(r'^\s*#\s*define\s+QL_VERSION\s+"([^"]+)"', text, re.M)
+    return m.group(1) if m else None
+
+
 def pascal(words):
     return words.replace(" ", "")
 

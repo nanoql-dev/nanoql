@@ -716,6 +716,18 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch "$QUANTLIB_TAG" https://github.com/lballabio/QuantLib.git "$RUNNER_TEMP/QuantLib"
           test "$(git -C "$RUNNER_TEMP/QuantLib" rev-parse HEAD)" = "$QUANTLIB_COMMIT"
+      # While a move to a new QuantLib release is open, the name table holds previousPin: the files still at it are
+      # checked against QuantLib at that tag, checked by its commit, QUANTLIB_PREVIOUS_COMMIT, which the move's opening
+      # sets beside QUANTLIB_COMMIT.
+      - name: QuantLib at the previous pin, while a move is open
+        run: |
+          previous=$(python -I -c "import json; print(json.load(open('tools/porting-map.json', encoding='utf-8')).get('previousPin', ''))")
+          if [ -n "$previous" ]; then
+            test -n "${QUANTLIB_PREVIOUS_COMMIT:-}" || { echo "previousPin is $previous, but QUANTLIB_PREVIOUS_COMMIT isn't set"; exit 1; }
+            git clone --quiet --depth 1 --branch "$previous" https://github.com/lballabio/QuantLib.git "$RUNNER_TEMP/QuantLib-previous"
+            test "$(git -C "$RUNNER_TEMP/QuantLib-previous" rev-parse HEAD)" = "$QUANTLIB_PREVIOUS_COMMIT"
+            echo "QUANTLIB_PREVIOUS=--previous $RUNNER_TEMP/QuantLib-previous" >> "$GITHUB_ENV"
+          fi
       - name: Boost's release zip, cached
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -745,7 +757,7 @@ jobs:
       - name: Upstream lines, copyright lines and notices
         run: >
           python -I tools/check-upstream.py "$RUNNER_TEMP/QuantLib" --boost "$RUNNER_TEMP/boost/boost_1_90_0"
-          --qlnet "$RUNNER_TEMP/QLNet"
+          --qlnet "$RUNNER_TEMP/QLNet" ${QUANTLIB_PREVIOUS:-}
 
   coverage:
     name: Coverage

@@ -12,6 +12,11 @@ presets file of the extensions), and every other generator tests/vectors/<name>.
 NANOQL_HARNESS (docs/porting-playbook.md §7.2). The comparison reads the files themselves, outside git, so it sees
 untracked files and line endings. Prints files V/V and exits 1 on any difference. --jobs runs n generators at once,
 the processor count by default; each runs in its own process and folders, so the files they write don't depend on it.
+
+While a move to a new QuantLib release is open (the name table holds previousPin beside pin), a generator whose
+committed file's "quantlib" is the previous pin's version is skipped and counted when a folder or a full run reaches
+it, since the wheel at the pin can't reproduce it, and is a red when named by itself, as CI names a generator a change
+touches: a changed generator writes its file at the pin. A file without the field, a conventions output, always runs.
 """
 import concurrent.futures
 import filecmp
@@ -25,6 +30,30 @@ TOOLS_VECTORS = os.path.dirname(os.path.abspath(__file__))
 GEN_ROOT = os.path.join(TOOLS_VECTORS, "gen")
 REPO = os.path.dirname(os.path.dirname(TOOLS_VECTORS))
 VECTORS = os.path.join(REPO, "tests", "vectors")
+sys.path.insert(0, os.path.dirname(TOOLS_VECTORS))
+import sources  # noqa: E402
+VERSION = re.compile(rb'"quantlib"\s*:\s*"([^"]+)"')
+
+
+def window_rule(alone, version, pins):
+    """What a run does with a generator while the name table holds the pins (sources.pins): "run", or, for a file at
+    the previous pin's version during a move, "skip" when a folder or a full run reaches it and "red" when it is named
+    alone. version is the committed file's "quantlib", None for a file without it."""
+    _, previous = pins
+    if previous is None or version is None or version != sources.pin_version(previous):
+        return "run"
+    return "red" if alone else "skip"
+
+
+def committed_version(name):
+    """The committed file's "quantlib" field, read from its first bytes, or None (no such field, or no file)."""
+    path = os.path.join(VECTORS, *name.split("/")) + ".json"
+    try:
+        with open(path, "rb") as f:
+            m = VERSION.search(f.read(512))
+    except OSError:
+        return None
+    return m.group(1).decode("utf-8") if m else None
 
 
 def all_generators(folder=""):
@@ -34,14 +63,15 @@ def all_generators(folder=""):
 
 
 def selected(args):
+    """The generators the arguments name, each as (name, whether it was named alone rather than through a folder)."""
     names = []
     for a in args:
         a = a.replace("\\", "/")
         if a.endswith("/"):
             under = all_generators(a.rstrip("/"))
-            names += under or [a]
+            names += [(n, False) for n in under] or [(a, True)]
         else:
-            names.append(a.removesuffix(".py"))
+            names.append((a.removesuffix(".py"), True))
     return names
 
 
@@ -117,14 +147,27 @@ def main(args):
             print(__doc__)
             return 2
         jobs, args = int(args[k + 1]), args[:k] + args[k + 2:]
-    names = selected(args) or all_generators()
+    pins = sources.pins(sources.load_table(REPO))
+    chosen = selected(args) or [(n, False) for n in all_generators()]
+    names, skipped, reds = [], 0, []
+    for name, alone in chosen:
+        rule = window_rule(alone, committed_version(name), pins)
+        if rule == "skip":
+            skipped += 1
+        elif rule == "red":
+            reds.append(f"{name}: its file is at QuantLib {sources.pin_version(pins[1])}, the previous pin; a changed "
+                        f"generator writes its file at {pins[0]}")
+        else:
+            names.append(name)
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        failures = [f for f in pool.map(reproduce, names) if f is not None]
+        failures = reds + [f for f in pool.map(reproduce, names) if f is not None]
     for f in failures:
         print("DIFFERS " + f)
-    same = len(names) - len(failures)
-    print(f"files {same}/{len(names)} byte-identical")
-    return 0 if same == len(names) else 1
+    total = len(names) + len(reds)
+    same = total - len(failures)
+    print(f"files {same}/{total} byte-identical"
+          + (f"; {skipped} at {pins[1]} skipped" if pins[1] is not None else ""))
+    return 0 if same == total else 1
 
 
 if __name__ == "__main__":

@@ -163,12 +163,17 @@ def build(root):
     return entries
 
 
-def render(entries):
+def render(entries, pins):
+    """The page from its entries and the name table's pins (sources.pins): the introduction names the pin, and says
+    when a move to a new QuantLib release is open."""
+    pin, previous = pins
     out = [HEADER, "# Divergences", "",
-           "Every documented divergence from QuantLib v1.44, one entry per test class under",
+           f"Every documented divergence from QuantLib {pin}, one entry per test class under",
            "`tests/NanoQL.Tests/Divergences/` with its file, its summary and its facts, generated from those files by",
            "`tools/divergences.py`: regenerate it with `.venv\\Scripts\\python -I tools/divergences.py` rather than",
            "editing it by hand."]
+    if previous is not None:
+        out += ["", f"A move from QuantLib {previous} to {pin} is open: an entry may still describe {previous}'s code."]
     section = False
     for entry in entries:
         if entry["oracle"] == "QLNet" and not section:
@@ -204,7 +209,7 @@ def difference(root, entries=None):
             committed = f.read()
     except FileNotFoundError:
         return "missing page"
-    fresh = render(build(root) if entries is None else entries)
+    fresh = render(build(root) if entries is None else entries, sources.pins(sources.load_table(root)))
     if committed == fresh.encode("utf-8"):
         return None
     text = committed.decode("utf-8", errors="replace")
@@ -248,7 +253,7 @@ def main(argv):
             detail = difference(root)
             print("divergence page: reproduces" if detail is None else f"divergence page: STALE, {detail}")
             return 0 if detail is None else 1
-        text = render(build(root))
+        text = render(build(root), sources.pins(sources.load_table(root)))
     except DivergenceError as e:
         print(f"divergences: {e}")
         return 1

@@ -43,6 +43,9 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
   </ItemGroup>
 
+  <!-- The QuantLib release the port follows, the name table's pin (tools/porting-map.json). While a move to a new
+       release is open, a QuantLibPreviousVersion item beside it gives the previous pin's, as the table's previousPin
+       does; the tests read vector files at either. -->
   <ItemGroup>
     <AssemblyMetadata Include="QuantLibVersion" Value="1.44" />
   </ItemGroup>

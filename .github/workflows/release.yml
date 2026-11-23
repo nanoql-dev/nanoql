@@ -62,6 +62,11 @@ jobs:
         run: |
           python3 -I tools/release/versions.py "$TAG"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      # A release follows one QuantLib release (the assemblies' QuantLibVersion), so none is made while a move to a new
+      # one is open, the name table holding previousPin beside pin.
+      - name: No move to a new QuantLib release open
+        run: |
+          python3 -I -c "import json, sys; t = json.load(open('tools/porting-map.json', encoding='utf-8')); sys.exit(f'a move from QuantLib {t[\"previousPin\"]} to {t[\"pin\"]} is open: no release until it closes' if 'previousPin' in t else 0)"
 
   # The gates, as CI runs them, on every system and on RIDS' platforms (a call's with takes no env, so bindings names
   # them as ci.yml's all); a dispatch's best-effort input, or for the tag's run the repository variable

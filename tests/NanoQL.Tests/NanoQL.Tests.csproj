@@ -50,6 +50,11 @@
     <None Update="Extensions\SofrCurveExample.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The name table, whose QuantLib pins the assembly's recorded versions are checked against. -->
+  <ItemGroup>
+    <None Include="..\..\tools\porting-map.json" Link="tools\porting-map.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- The FpML alias table the alias generator reads, which the aliases' tests check the shipped codes against. -->
   <ItemGroup>
     <None Include="..\..\tools\vectors\gen\conventions\fpml-aliases.toml" Link="conventions\fpml-aliases.toml" CopyToOutputDirectory="PreserveNewest" />

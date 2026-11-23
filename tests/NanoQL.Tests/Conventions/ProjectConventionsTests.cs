@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
+using System.Text.Json;
 
 namespace NanoQL.Tests.Conventions;
 
@@ -27,11 +28,19 @@ public class ProjectConventionsTests
     [Fact]
     public void TheAssemblyRecordsTheQuantLibVersion()
     {
-        AssemblyMetadataAttribute metadata = Assert.Single(
-            typeof(NanoQLException).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>(),
-            a => a.Key == "QuantLibVersion");
+        // The name table's pins, copied beside the test assembly: pin, and previousPin while a move to a new QuantLib
+        // release is open. The library records their versions, v1.44's as 1.44.
+        using JsonDocument table = JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "porting-map.json")));
+        string pin = table.RootElement.GetProperty("pin").GetString()!;
+        string? previous = table.RootElement.TryGetProperty("previousPin", out JsonElement p) ? p.GetString() : null;
+        List<AssemblyMetadataAttribute> metadata =
+            [.. typeof(NanoQLException).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()];
 
-        Assert.Equal("1.44", metadata.Value);
+        Assert.Equal(Version(pin), Assert.Single(metadata, a => a.Key == "QuantLibVersion").Value);
+        Assert.Equal(
+            previous is null ? null : Version(previous),
+            metadata.SingleOrDefault(a => a.Key == "QuantLibPreviousVersion")?.Value);
     }
 
     [Fact]
@@ -39,4 +48,6 @@ public class ProjectConventionsTests
     {
         Assert.True(typeof(NanoQLException).IsSealed);
     }
+
+    private static string Version(string pin) => pin.StartsWith('v') ? pin[1..] : pin;
 }
