@@ -3,7 +3,7 @@
 """The reproducibility gate: reruns generators into a temporary folder and compares each file they write with the
 working tree's, byte for byte (docs/porting-playbook.md §8).
 
-Usage: .venv\\Scripts\\python -I tools/vectors/reproduce.py [--jobs <n>] [<generator> ...]
+Usage: .venv\\Scripts\\python -I tools/vectors/reproduce.py [--jobs <n>] [--write <folder>] [<generator> ...]
 
 A generator is named by its path under tools/vectors/gen/ without ".py" (for example time/date), and a folder by its
 path ending in "/" (cxx/ reruns every harness generator); with none, every generator runs. A generator under
@@ -17,6 +17,10 @@ While a move to a new QuantLib release is open (the name table holds previousPin
 committed file's "quantlib" is the previous pin's version is skipped and counted when a folder or a full run reaches
 it, since the wheel at the pin can't reproduce it, and is a red when named by itself, as CI names a generator a change
 touches: a changed generator writes its file at the pin. A file without the field, a conventions output, always runs.
+A generator named both alone and through a folder runs once, as named alone.
+
+--write writes each generator's file at its path from the repository root under the folder, instead of comparing it,
+every chosen generator running, a move open or not: the fresh generation tools/upstream-diff.py vectors reads.
 """
 import concurrent.futures
 import filecmp
@@ -33,6 +37,16 @@ VECTORS = os.path.join(REPO, "tests", "vectors")
 sys.path.insert(0, os.path.dirname(TOOLS_VECTORS))
 import sources  # noqa: E402
 VERSION = re.compile(rb'"quantlib"\s*:\s*"([^"]+)"')
+# --write's folder: the fresh files go there instead of being compared.
+WRITE = None
+
+
+def keep(fresh, rel):
+    """Writes a freshly generated file under --write's folder at its path from the repository root."""
+    target = os.path.join(WRITE, *rel.split("/"))
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(fresh, "rb") as f, open(target, "wb") as g:
+        g.write(f.read())
 
 
 def window_rule(alone, version, pins):
@@ -110,6 +124,9 @@ def reproduce(name):
         files = written(out)
         if files != [output]:
             return f"{name}: wrote {files}, expected only {output}"
+        if WRITE is not None:
+            keep(os.path.join(out, *output.split("/")), output)
+            return None
         committed = os.path.join(REPO, *output.split("/"))
         if not os.path.isfile(committed):
             return f"{name}: {output} is missing"
@@ -132,6 +149,9 @@ def reproduce_vector(name, script):
             return f"{name}: wrote {files}, expected only {name}.json"
         committed = os.path.join(VECTORS, *name.split("/")) + ".json"
         fresh = os.path.join(out, *name.split("/")) + ".json"
+        if WRITE is not None:
+            keep(fresh, f"tests/vectors/{name}.json")
+            return None
         if not os.path.isfile(committed):
             return f"{name}: tests/vectors/{name}.json is missing"
         if not filecmp.cmp(committed, fresh, shallow=False):
@@ -140,7 +160,14 @@ def reproduce_vector(name, script):
 
 
 def main(args):
+    global WRITE
     jobs = os.cpu_count() or 1
+    if "--write" in args:
+        k = args.index("--write")
+        if k + 1 >= len(args) or args[k + 1].startswith("--"):
+            print(__doc__)
+            return 2
+        WRITE, args = os.path.abspath(args[k + 1]), args[:k] + args[k + 2:]
     if "--jobs" in args:
         k = args.index("--jobs")
         if k + 1 >= len(args) or not args[k + 1].isdigit() or int(args[k + 1]) < 1:
@@ -148,10 +175,12 @@ def main(args):
             return 2
         jobs, args = int(args[k + 1]), args[:k] + args[k + 2:]
     pins = sources.pins(sources.load_table(REPO))
-    chosen = selected(args) or [(n, False) for n in all_generators()]
+    chosen = {}
+    for name, alone in selected(args) or [(n, False) for n in all_generators()]:
+        chosen[name] = chosen.get(name, False) or alone
     names, skipped, reds = [], 0, []
-    for name, alone in chosen:
-        rule = window_rule(alone, committed_version(name), pins)
+    for name, alone in chosen.items():
+        rule = "run" if WRITE is not None else window_rule(alone, committed_version(name), pins)
         if rule == "skip":
             skipped += 1
         elif rule == "red":
@@ -165,6 +194,9 @@ def main(args):
         print("DIFFERS " + f)
     total = len(names) + len(reds)
     same = total - len(failures)
+    if WRITE is not None:
+        print(f"files {same}/{total} written into {WRITE}")
+        return 0 if same == total else 1
     print(f"files {same}/{total} byte-identical"
           + (f"; {skipped} at {pins[1]} skipped" if pins[1] is not None else ""))
     return 0 if same == total else 1

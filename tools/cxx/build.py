@@ -4,6 +4,7 @@
 and the harness program, all outside the repository under one root.
 
 Usage: .venv\\Scripts\\python -I tools/cxx/build.py <root> --quantlib <QuantLib worktree> [--clean]
+           [--examples [--examples-out <folder>]]
 
 Under <root>:
     downloads/boost_1_90_0.zip   Boost's release zip, refused unless its SHA-256 is the published one
@@ -11,6 +12,12 @@ Under <root>:
     quantlib-1.44/               a git archive copy of the pinned QuantLib commit
     quantlib-build/, quantlib-install/
     harness-build/               cxx-harness.exe, which generators find through NANOQL_HARNESS
+    examples-build/              with --examples, QuantLib's examples the docs quote
+
+--examples builds the QuantLib examples the name table's examples section names under Examples/ (Examples/<Name>/
+<Name>.cpp), from the copy of QuantLib's sources, against the installed QuantLib, in a CMake project of their own
+(tools/cxx/examples/), so QuantLib's own build and its stamp stay as they are; --examples-out runs each and saves what
+it prints as <folder>/<Name>.txt, for comparing the docs' pages that quote them.
 
 Each step runs only when its output is missing, prints its wall-clock and the tools' versions, and stops on any
 mismatch. QuantLib is rebuilt from empty folders whenever its configure command or the toolchain's versions differ
@@ -246,12 +253,46 @@ def harness(root, install, env, tools):
     return exe
 
 
+def examples(root, copy, install, env, tools):
+    """QuantLib's examples the name table names under Examples/, built against the installed QuantLib; {name: exe}."""
+    with open(os.path.join(REPO, "tools", "porting-map.json"), encoding="utf-8") as f:
+        names = sorted(e.split("/")[1] for e in json.load(f).get("examples", {}) if e.startswith("Examples/"))
+    build = os.path.join(root, "examples-build")
+    t = step(f"Examples: {', '.join(names)}")
+    run([tools["cmake"], "-S", os.path.join(HARNESS_SOURCE, "examples"), "-B", build, "-G", "Ninja",
+         # CMake reads a backslash in a path as an escape
+         "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_PREFIX_PATH={install}",
+         f"-DQUANTLIB_SOURCES={copy.replace(os.sep, '/')}",
+         f"-DQUANTLIB_EXAMPLES={';'.join(names)}"], env)
+    run([tools["cmake"], "--build", build], env)
+    done(t)
+    exes = {name: os.path.join(build, name + ".exe") for name in names}
+    missing = [exe for exe in exes.values() if not os.path.isfile(exe)]
+    if missing:
+        raise Refused(f"the build left no {', '.join(missing)}")
+    return exes
+
+
+def run_examples(exes, out, env):
+    """Runs each example and saves what it prints as <out>/<name>.txt."""
+    os.makedirs(out, exist_ok=True)
+    t = step(f"Examples: run, into {out}")
+    for name, exe in exes.items():
+        with open(os.path.join(out, name + ".txt"), "wb") as f:
+            run([exe], env, stdout=f, cwd=os.path.dirname(exe))
+    done(t)
+
+
 def main(argv):
     p = argparse.ArgumentParser(description="Set up Boost, QuantLib and the C++ harness under <root>.")
     p.add_argument("root")
     p.add_argument("--quantlib", required=True, help="the QuantLib worktree at the pinned commit")
     p.add_argument("--clean", action="store_true", help="empty the build and install folders first")
+    p.add_argument("--examples", action="store_true", help="build QuantLib's examples the docs quote")
+    p.add_argument("--examples-out", help="run the examples and save what each prints into this folder")
     a = p.parse_args(argv)
+    if a.examples_out and not a.examples:
+        p.error("--examples-out needs --examples")
     root = os.path.abspath(a.root)
     os.makedirs(root, exist_ok=True)
     total = time.perf_counter()
@@ -269,6 +310,10 @@ def main(argv):
         copy = quantlib_copy(root, os.path.abspath(a.quantlib))
         install = quantlib_build(root, copy, boost_tree, env, tools, versions)
         exe = harness(root, install, env, tools)
+        if a.examples:
+            exes = examples(root, copy, install, env, tools)
+            if a.examples_out:
+                run_examples(exes, os.path.abspath(a.examples_out), env)
     except Refused as e:
         print(f"REFUSED {e}", flush=True)
         return 1

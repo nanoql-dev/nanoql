@@ -742,6 +742,12 @@ jobs:
         run: >
           python -I tools/check-upstream.py "$RUNNER_TEMP/QuantLib" --boost "$RUNNER_TEMP/boost/boost_1_90_0"
           --qlnet "$RUNNER_TEMP/QLNet" ${QUANTLIB_PREVIOUS:-}
+      # The tools for a move to a new QuantLib release test themselves, each in temporary repositories of its own:
+      # upstream-diff.py's commands and their window, gates.py's choice of the generators and test classes to rerun.
+      - name: The move's tools, their self-tests
+        run: |
+          python -I tools/upstream-diff.py --self-test
+          python -I tools/gates.py --self-test
 
   coverage:
     name: Coverage
