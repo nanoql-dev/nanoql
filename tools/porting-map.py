@@ -12,8 +12,9 @@ Usage: .venv\\Scripts\\python -I tools/porting-map.py <QuantLib worktree at the 
 
 While a move to a new QuantLib release is open (the name table holds previousPin beside pin), --previous names a
 worktree at the previous pin, and is required then and refused otherwise. A unit any of whose nanoql files names the
-previous pin is "moving", its notes read at the previous pin; a unit the new release removed is listed while a file
-names it. The introduction names the pin, and says the move is open.
+previous pin is "moving: " before its status, its status and notes read at the previous pin (moving: partial), and the
+totals count it as moving; a unit the new release removed is listed while a file names it. The introduction names the
+pin, and says the move is open.
 
 The status comes, in order, from a rule (legacy, deprecated, include-only), from the name table (replaced or not
 ported, with the reason; the table wins over an Upstream line), from the Upstream lines of nanoql's files (partial if
@@ -362,7 +363,8 @@ def build(root, ql_root, previous_root=None):
         if own:
             notes.append("own-tested: " + "; ".join(own))
         if moving(unit):
-            status = "moving"
+            # The status at the previous pin kept after the mark: moving: replaced: <reason>.
+            status = "moving: " + status
         totals.setdefault(top, {}).setdefault(status.split(":")[0], 0)
         totals[top][status.split(":")[0]] += 1
         rows[top].append((unit, status, cell(shown), "; ".join(notes)))
@@ -381,8 +383,8 @@ def render(rows, totals, pins):
     if previous is not None:
         out += [f"A move from QuantLib {previous} to {pin} is open: a unit any of whose nanoql files still names "
                 f"{previous} is",
-                f"\"moving\", its notes read at {previous}, and a unit {pin} removed stays listed while a file names "
-                "it.",
+                f"\"moving\", its status and notes read at {previous}, and a unit {pin} removed stays listed while a "
+                "file names it.",
                 ""]
     out += ["\"No nanoql type\" lists the types a unit declares that no nanoql file naming the unit declares under the "
             "same",

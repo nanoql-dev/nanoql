@@ -22,7 +22,8 @@ rule), code (a file it names changes its code), comments (a file it names change
 line), header (its copyright lines change), or tag (only its pin moves).
 
 map prints the counts: the QuantLib files added, removed and changed under ql/, test-suite/ and Examples/, each changed
-.hpp or .cpp as code, comments, copyright lines or layout (whitespace); nanoql's files by class; the units and
+.hpp or .cpp as code, comments, copyright lines or layout (indentation and blank lines), a file whose bytes differ in
+line endings alone (CR LF against LF) counting as unchanged; nanoql's files by class; the units and
 directories added and removed; the test cases added and removed per test file, with the nanoql test class; each
 "// Moved:" line in a changed test file, re-pointable (its line's text unique in the case's body at the new tree) or
 lost; the deprecation markers (QL_DEPRECATED, \\deprecated, "disappear in a future release") a ported file gains; and
@@ -119,6 +120,12 @@ def read_bytes(path):
         return f.read()
 
 
+def same_text(old, new):
+    """Whether two files hold the same bytes with each CR LF read as LF: two trees checked out under different
+    line-ending settings hold the same files."""
+    return read_bytes(old).replace(b"\r\n", b"\n") == read_bytes(new).replace(b"\r\n", b"\n")
+
+
 def tree_pin(root):
     """A tree's pin, "v" and its QL_VERSION, or a refusal for a tree without one."""
     version = sources.ql_version(root)
@@ -159,7 +166,7 @@ class Move:
                 self.changes[rel] = "removed"
             elif rel not in self.old_files:
                 self.changes[rel] = "added"
-            elif read_bytes(self.old_files[rel]) != read_bytes(self.new_files[rel]):
+            elif not same_text(self.old_files[rel], self.new_files[rel]):
                 self.changes[rel] = change_kind(old, new, rel)
         self.old_units, self.new_units = sources.ql_units(old), sources.ql_units(new)
         self.table = sources.load_table(root)
@@ -869,6 +876,17 @@ def self_test():
         expect("map: the table's entry the new tree doesn't hold", m.table_gone() == [("files", "ql/gone")],
                m.table_gone())
         expect("map: the counts printed", "units added 1, removed 1" in text and "re-pointable 1, lost 1" in text, text)
+        # A new tree checked out with CR LF: a file whose bytes differ in line endings alone is unchanged.
+        tag = os.path.join(new, "ql", "tag.hpp")
+        kept = read_bytes(tag)
+        with open(tag, "wb") as f:
+            f.write(read_bytes(os.path.join(old, "ql", "tag.hpp")).replace(b"\n", b"\r\n"))
+        (crlf, crlf_classes), crlf_text = captured(do_map, old, new, root=base)
+        expect("map: a file differing in line endings alone is unchanged, the counts as without it",
+               "ql/tag.hpp" not in crlf.changes and crlf_classes["src/NanoQL/Tag.cs"][0] == "tag" and crlf_text == text,
+               (crlf.changes.get("ql/tag.hpp"), crlf_text))
+        with open(tag, "wb") as f:
+            f.write(kept)
         value, text = captured(do_move, old, new, "--open", root=base)
         table = sources.load_table(base)
         headers = {p: sources.Header(os.path.join(base, p)) for p in wanted}

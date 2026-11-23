@@ -5,7 +5,8 @@
 """The coverage gate's type check, and its member line (docs/porting-playbook.md §9.5).
 
 Usage: .venv\\Scripts\\python -I tools/check-coverage.py <results folder> [--qlnet <results folder>]
-           [--all <results folder>] [--since <commit>]
+           [--all <results folder>] [--since <commit>] [--base <tree-ish>]
+       .venv\\Scripts\\python -I tools/check-coverage.py --self-test
 
 Run it after the coverage runs, each of which writes one Cobertura report into its emptied results folder: the
 tagged run, and for --all the rest of the suite's, the tests the tagged run leaves out, both from the repository root:
@@ -26,10 +27,10 @@ The members report reads the reports merged, each line's hits the most any gives
 whole suite; a whole-suite report in --all's folder reads the same.
 
 The types it checks are the top-level public types of the .cs files under src/NanoQL/ that the commit adds or
-changes (the working tree against HEAD, untracked files included) and that carry an Upstream line, and of every such
-file under src/NanoQL.Extensions/, the extensions layer, whose types the tagged tests reach or an "// Own-tested:" line
-lists apart. Report entries
-match those files by path, so nested, file and compiler-generated classes count toward their file's type.
+changes (the working tree against HEAD, or against --base's tree, untracked files included) and that carry an Upstream
+line, and of every such file under src/NanoQL.Extensions/, the extensions layer, whose types the tagged tests reach or
+an "// Own-tested:" line lists apart. Report entries match those files by path, so nested, file and
+compiler-generated classes count toward their file's type.
 
 Red when: the folder (or --qlnet's) doesn't hold exactly one report; the commit ports a public type and the report
 doesn't list the NanoQL package (or its extensions type's, NanoQL.Extensions); a QLNet type of the commit and no
@@ -49,6 +50,8 @@ member is a report method of a class the compiler didn't generate; a lambda, ite
 member whose source span holds it, and an iterator or async method, whose code is all in its generated class, is named
 by that class. A member counts as public when its declaration, and every type around it, is declared public; a file type
 is not.
+
+--self-test reads the commit's files against --base and without it, in a temporary repository of its own.
 """
 import bisect
 import glob
@@ -56,6 +59,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -109,6 +113,11 @@ def files_since(root, commit):
     untracked = subprocess.run(["git", "-C", root, "ls-files", "--others", "--exclude-standard", "-z"],
                                capture_output=True, check=True).stdout.decode("utf-8").split("\0")
     return sorted({p for p in tracked + untracked if p.startswith(CHECKED) and p.endswith(".cs")})
+
+
+def commit_files(root, base=None):
+    """The commit's .cs files the check reads: the working tree's against base when given, else against HEAD."""
+    return changed_files(root) if base is None else files_since(root, base)
 
 
 def ported_files(root):
@@ -648,7 +657,42 @@ def check(root, results, commit_files, all_files, whole=None, member_files=None,
     return errors, out
 
 
+def self_test():
+    """The commit's files in a temporary repository whose base is its index's tree: one source file changed against
+    the base, one unchanged and one untracked. With --base, the changed and untracked ones; with none, the working tree
+    against HEAD, which with no commit yet holds every file."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+        for name in ("Changed", "Kept"):
+            os.makedirs(os.path.join(root, "src", "NanoQL"), exist_ok=True)
+            with open(os.path.join(root, "src", "NanoQL", f"{name}.cs"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(f"namespace NanoQL;\n\npublic sealed class {name}\n{{\n}}\n")
+        subprocess.run(["git", "init", "-q", root], check=True)
+        subprocess.run(["git", "-C", root, "config", "core.autocrlf", "false"], check=True)
+        subprocess.run(["git", "-C", root, "add", "-A"], check=True)
+        base = subprocess.run(["git", "-C", root, "write-tree"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+        with open(os.path.join(root, "src", "NanoQL", "Changed.cs"), "a", encoding="utf-8", newline="\n") as f:
+            f.write("// changed\n")
+        os.makedirs(os.path.join(root, "src", "NanoQL.Extensions"))
+        with open(os.path.join(root, "src", "NanoQL.Extensions", "Added.cs"), "w", encoding="utf-8",
+                  newline="\n") as f:
+            f.write("namespace NanoQL.Extensions;\n\npublic sealed class Added\n{\n}\n")
+        results = []
+        for what, got, wanted in (
+                ("with --base, the changed and untracked files", commit_files(root, base),
+                 ["src/NanoQL.Extensions/Added.cs", "src/NanoQL/Changed.cs"]),
+                ("with no --base, the working tree against HEAD", commit_files(root),
+                 ["src/NanoQL.Extensions/Added.cs", "src/NanoQL/Changed.cs", "src/NanoQL/Kept.cs"])):
+            results.append(got == wanted)
+            print(f"  {'ok' if got == wanted else 'FAILED'}: the commit's files {what}"
+                  + ("" if got == wanted else f" ({got})"))
+    print(f"self-test: {sum(results)}/{len(results)} checks passed")
+    return 0 if all(results) else 1
+
+
 def main(argv):
+    if argv == ["--self-test"]:
+        return self_test()
     qlnet = None
     if "--qlnet" in argv:
         k = argv.index("--qlnet")
@@ -670,12 +714,19 @@ def main(argv):
             print(__doc__)
             return 2
         since, argv = argv[k + 1], argv[:k] + argv[k + 2:]
+    base = None
+    if "--base" in argv:
+        k = argv.index("--base")
+        if k + 1 >= len(argv) or argv[k + 1].startswith("--"):
+            print(__doc__)
+            return 2
+        base, argv = argv[k + 1], argv[:k] + argv[k + 2:]
     args = [a for a in argv if not a.startswith("--")]
     if len(args) != 1:
         print(__doc__)
         return 2
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    errors, out = check(root, args[0], changed_files(root), ported_files(root), whole,
+    errors, out = check(root, args[0], commit_files(root, base), ported_files(root), whole,
                         None if since is None else files_since(root, since), qlnet)
     print("\n".join(out))
     for e in errors:

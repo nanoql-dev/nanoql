@@ -11,6 +11,7 @@ Usage: .venv\\Scripts\\python -I tools/gates.py --quantlib <QuantLib worktree at
            at the previous pin>] [--boost <Boost 1.90.0 root>] [--qlnet <QLNet checkout>] [--cxx-root <folder>]
            [--gates G1,G2,G3,G4,checks,G5,G7] [--generators <name>...] [--g7-all] [--members <base commit>]
            [--base <tree-ish>] [--dry-run]
+       .venv\\Scripts\\python -I tools/gates.py --print-generators (<base> | --dispatch [<generator>...])
        .venv\\Scripts\\python -I tools/gates.py --self-test
 
 The roots are check-upstream.py's: --quantlib always, --previous while a move to a new QuantLib release is open,
@@ -22,15 +23,24 @@ VectorAssert's tallies there, one row per vector file: a file's instances agree 
 parsed text) is left out. G3 prints the files whole and the outputs bit for bit, beside count.py's total and agree.py.
 
 The changes are the working tree's against --base (HEAD by default), untracked files included, as CI reads a pull
-request's. G5 reruns the generators §8 names: each changed one; every one when a shared helper or a requirements file
-changes; every harness generator (cxx/) when the harness, its client or a wheel generator changes; every QLNet
-generator (qlnet/) when QLNet's vector program changes; or the ones --generators names. When a harness generator runs,
+request's. G5 reruns the generators §8 names: each changed one; the generator of each file a generator writes that the
+change adds, changes or deletes (tests/vectors/<name>.json, gen/<name>.py's, and a conventions generator's OUTPUT);
+every one when a shared helper or a requirements file changes; every harness generator (cxx/) when the harness, its
+client or a wheel generator changes; every QLNet generator (qlnet/) when QLNet's vector program changes; or the ones
+--generators names. A generator the change deletes isn't rerun, and a file under tests/vectors/ or a deleted
+generator's file that the tree holds and no generator writes, an orphan, reds G5. When a harness generator runs,
 build.py and cxx.py --self-test run first. G7 runs, under coverage, the tagged classes (Oracle=QuantLib) of the test
 files the change touches and of the test files naming a public type declared in a source file it changes, or the whole
 tagged suite with --g7-all or when the classes' filters would pass FILTERS_MAX's characters (Windows' command line
 takes 32,767); and, when the change reaches a QLNet port, the Oracle=QLNet classes so chosen (all of them when none
-is); then check-coverage.py. --members <base> adds the rest of the suite under coverage and the members
-report since that commit. --dry-run prints the commands without running them.
+is); then check-coverage.py, reading the change against --base. --members <base> adds the rest of the suite under
+coverage and the members report since that commit. --dry-run prints the commands without running them.
+
+--print-generators prints the generators G5 chooses as the lines CI's reproducibility job appends to
+$GITHUB_OUTPUT: run, cxx and qlnet (true or false: any generator, a harness one, a QLNet one) and args (the generators
+and folders reproduce.py takes, empty for every generator); for a pull request, the change against <base> (HEAD^1, the
+merge's first parent), exiting 1 and naming each orphan; for a workflow dispatch, the generators named, or every
+generator when none is.
 """
 import contextlib
 import io
@@ -45,11 +55,14 @@ import time
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, os.path.join(TOOLS, "vectors"))
+import reproduce  # noqa: E402
 import sources  # noqa: E402
 
 GATES = ("G1", "G2", "G3", "G4", "checks", "G5", "G7")
 TESTS = "tests/NanoQL.Tests/"
 GEN = "tools/vectors/gen/"
+VECTOR_FILES = "tests/vectors/"
 # A test class's oracle, by its folder (docs/porting-playbook.md §5: a test checks the placement).
 ORACLES = (("TestSuite/", "QuantLib"), ("Vectors/", "QuantLib"), ("QLNet/", "QLNet"))
 COVERAGE = ["--coverage", "--coverage-output-format", "cobertura", "--coverage-output", "coverage.cobertura.xml",
@@ -62,33 +75,97 @@ CLASS = re.compile(r"^(?:\[[^\]]*\]\s*)*(?:public|internal)?\s*(?:static\s+|seal
 
 
 def changes(root, base):
-    """The working tree's changed paths against base, untracked files included, with forward slashes."""
-    diff = subprocess.run(["git", "-C", root, "diff", "--name-only", base], capture_output=True, text=True, check=True)
+    """The working tree's changed paths against base, untracked files included, with forward slashes; a renamed file by
+    both its paths, so a renamed generator's old path reads as deleted."""
+    diff = subprocess.run(["git", "-C", root, "diff", "--name-only", "--no-renames", base], capture_output=True,
+                          text=True, check=True)
     untracked = subprocess.run(["git", "-C", root, "ls-files", "--others", "--exclude-standard"], capture_output=True,
                                text=True, check=True)
     return sorted({p for p in diff.stdout.splitlines() + untracked.stdout.splitlines() if p})
 
 
-def generators(paths):
-    """§8's rule: (every generator, [generators and folders to rerun])."""
-    every, harness, names = False, False, set()
+def writers(root):
+    """The file each generator in the tree writes, {path from the repository root: generator}, by reproduce.py's
+    rule."""
+    out = {}
+    gen = os.path.join(root, *GEN.rstrip("/").split("/"))
+    for dp, _, fns in os.walk(gen):
+        for fn in fns:
+            if fn.endswith(".py"):
+                script = os.path.join(dp, fn)
+                name = os.path.relpath(script, gen).replace(os.sep, "/")[:-3]
+                output = reproduce.output_of(name, script)
+                if output is not None:
+                    out.setdefault(output, name)
+    return out
+
+
+def deleted_output(root, base, path):
+    """The file a generator the change deletes wrote, read at the base, or None."""
+    shown = subprocess.run(["git", "-C", root, "show", f"{base}:{path}"], capture_output=True)
+    if shown.returncode != 0:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        script = os.path.join(tmp, "generator.py")
+        with open(script, "wb") as f:
+            f.write(shown.stdout)
+        return reproduce.output_of(path[len(GEN):-3], script)
+
+
+def generators(root, base, paths):
+    """§8's rule: (every generator, [generators and folders to rerun], [orphans]). A file a generator writes that the
+    change adds, changes or deletes reruns that generator; a generator the change deletes isn't rerun; and an orphan is
+    a file the tree holds under tests/vectors/, or a deleted generator's, that no generator in the tree writes."""
+    every, harness, names, orphans = False, False, set(), set()
+    written = writers(root)
     for p in paths:
         if p.startswith(GEN) and p.endswith(".py"):
             name = p[len(GEN):-3]
-            names.add(name)
+            if os.path.isfile(os.path.join(root, p)):
+                names.add(name)
+            else:
+                output = deleted_output(root, base, p)
+                if output and output not in written and os.path.isfile(os.path.join(root, *output.split("/"))):
+                    orphans.add(output)
             if not name.startswith(("cxx/", "qlnet/")):
                 harness = True
         elif p.startswith(GEN):
-            names.add(os.path.dirname(p[len(GEN):]) + "/")
+            # A generator's data file reruns its folder, while the folder still holds a generator.
+            folder = os.path.dirname(p[len(GEN):])
+            under = os.path.join(root, *GEN.rstrip("/").split("/"), *folder.split("/"))
+            if any(fn.endswith(".py") for _, _, fns in os.walk(under) for fn in fns):
+                names.add(folder + "/")
         elif p.startswith("tools/vectors/qlnet/"):
             names.add("qlnet/")
         elif p == "tools/vectors/cxx.py" or p.startswith("tools/cxx/"):
             harness = True
         elif re.fullmatch(r"tools/vectors/[^/]+\.py|tools/vectors/[^/]*requirements\.txt", p):
             every = True
+        if p in written:
+            names.add(written[p])
+        elif p.startswith(VECTOR_FILES) and os.path.isfile(os.path.join(root, *p.split("/"))):
+            orphans.add(p)
     if harness:
         names.add("cxx/")
-    return every, sorted(names)
+    return every, sorted(names), sorted(orphans)
+
+
+def print_generators(root, base, dispatch, named):
+    """The generators G5 chooses, as the lines CI's reproducibility job appends to $GITHUB_OUTPUT: ([lines], exit
+    status, a line for the job's log)."""
+    if dispatch:
+        every, names, orphans = not named, sorted(set(named)), []
+    else:
+        every, names, orphans = generators(root, base, changes(root, base))
+    if orphans:
+        return [], 1, "\n".join(f"{p}: a generated file no generator in the tree writes" for p in orphans)
+    run = every or bool(names)
+    cxx = every or any(n.startswith("cxx/") for n in names)
+    qlnet = every or any(n.startswith("qlnet/") for n in names)
+    lines = [f"run={str(run).lower()}", f"cxx={str(cxx).lower()}", f"qlnet={str(qlnet).lower()}",
+             "args=" + ("" if every else " ".join(names))]
+    return lines, 0, (f"rerun: {'every generator' if every else ' '.join(names) or 'none'} (run {str(run).lower()}, "
+                      f"harness {str(cxx).lower()}, QLNet {str(qlnet).lower()})")
 
 
 def oracle_of(path):
@@ -154,7 +231,12 @@ def plan(args, root=REPO):
     steps.append(("checks", "nanoql-bind check", bind + ["check"], {}))
     if os.name == "nt":
         steps.append(("checks", "nanoql-bind excel check", bind + ["excel", "check"], {}))
-    every, names = (False, args["generators"]) if args["generators"] else generators(paths)
+    every, names, orphans = generators(root, args["base"], paths)
+    if args["generators"]:
+        every, names = False, args["generators"]
+    if orphans:
+        notes.append(f"G5: RED: {len(orphans)} generated files no generator in the tree writes")
+        steps.append(("G5", "orphans", ["<the orphans>"] + orphans, {}))
     if every or names:
         harness = every or any(n.startswith("cxx/") for n in names)
         notes.append("G5: " + ("every generator" if every else " ".join(names)))
@@ -166,8 +248,8 @@ def plan(args, root=REPO):
             env = {"NANOQL_HARNESS": os.path.join(cxx_root, "harness-build", "cxx-harness.exe")}
             steps.append(("G5", "cxx.py --self-test", py + ["tools/vectors/cxx.py", "--self-test"], env))
         steps.append(("G5", "reproduce.py", py + ["tools/vectors/reproduce.py"] + ([] if every else names), env))
-    else:
-        notes.append("G5: n/a, no generator, helper, harness or requirements change")
+    elif not orphans:
+        notes.append("G5: n/a, no generator, generated file, helper, harness or requirements change")
     chosen, qlnet = test_classes(root, paths)
     quantlib_classes = chosen.get("QuantLib", [])
     qlnet_classes = chosen.get("QLNet", []) if qlnet else []
@@ -189,7 +271,8 @@ def plan(args, root=REPO):
             steps.append(("G7", "run A", test + ["--filter-trait", "Oracle=QuantLib"] + filters + COVERAGE
                           + ["--results-directory", results["coverage"]], {}))
         check = py + ["tools/check-coverage.py",
-                      results["coverage"] if whole or quantlib_classes else results["coverage-qlnet"]]
+                      results["coverage"] if whole or quantlib_classes else results["coverage-qlnet"],
+                      "--base", args["base"]]
         if qlnet:
             steps.append(("G7", "run A'", test + ["--filter-trait", "Oracle=QLNet"]
                           + [x for c in qlnet_classes for x in ("--filter-class", c)] + COVERAGE
@@ -257,6 +340,11 @@ def run_steps(steps, results, root, only, dry_run):
                 print(f"{gate} {line}")
                 reds |= {gate} if red else set()
                 continue
+            if command[0] == "<the orphans>":
+                for p in command[1:]:
+                    print(f"{gate} RED: {p}: a generated file no generator in the tree writes")
+                reds.add(gate)
+                continue
             if label == "tests" and os.path.isdir(env["NANOQL_BITID_DIR"]):
                 shutil.rmtree(env["NANOQL_BITID_DIR"])
             if label.startswith(("run A", "the rest")):
@@ -317,6 +405,21 @@ def main(argv):
     sys.stdout.reconfigure(errors="backslashreplace", line_buffering=True)
     if argv == ["--self-test"]:
         return self_test()
+    if argv[:1] == ["--print-generators"]:
+        rest = argv[1:]
+        if rest[:1] == ["--dispatch"]:
+            lines, status, message = print_generators(REPO, None, True, rest[1:])
+        elif len(rest) == 1 and not rest[0].startswith("--"):
+            lines, status, message = print_generators(REPO, rest[0], False, [])
+        else:
+            print(__doc__)
+            return 2
+        # $GITHUB_OUTPUT's lines end in LF on every system; the line for the log goes to stderr.
+        sys.stdout.reconfigure(newline="\n")
+        for line in lines:
+            print(line)
+        print(message, file=sys.stderr)
+        return status
     args = parse(argv)
     if args is None or (args["quantlib"] is None and not args["dry_run"]):
         print(__doc__)
@@ -332,8 +435,9 @@ def main(argv):
 
 def self_test():
     """The choice of the generators to rerun and the test classes to cover, by --dry-run over a planted change each,
-    in a temporary repository whose base is its index's tree: each plant gives its expected commands; then the
-    tallies' reading."""
+    in a temporary repository whose base is its index's tree: each plant gives its expected commands; the generators
+    G5 chooses for a generated file, by the dry run and by --print-generators, a dispatch's lines too; then the steps'
+    run and the tallies' reading."""
     files = {
         "tools/vectors/vectors.py": "# shared helper\n",
         "tools/vectors/requirements.txt": "QuantLib==1.44\n",
@@ -353,7 +457,40 @@ def self_test():
                                                                 "FooConventionTests\n{\n    // Foo\n}\n",
         "tests/NanoQL.Tests/QLNet/BarTests.cs": "namespace NanoQL.Tests.QLNet;\n\npublic class BarTests\n{\n"
                                                 "    // Bar\n}\n",
+        "tests/vectors/time/date.json": '{"cases": []}\n',
+        "tests/vectors/cxx/time/date.json": '{"cases": []}\n',
+        "tools/vectors/gen/qlnet/foo.py": "# a QLNet generator\n",
+        "tools/vectors/gen/qlnet/foo.toml": "# its data\n",
+        "tests/vectors/qlnet/foo.json": '{"cases": []}\n',
+        "tools/vectors/gen/conventions/calendars.py":
+            'OUTPUT = "src/NanoQL.Extensions/Conventions/Presets/calendars.xml"\n',
+        "src/NanoQL.Extensions/Conventions/Presets/calendars.xml": "<calendars/>\n",
     }
+
+    def planted(tmp, what, changed, stage=False):
+        """A temporary repository of the files, its base its index's tree, then the changed files written, or
+        deleted where None, and staged when stage is set: (its root, the base)."""
+        root = os.path.join(tmp, re.sub(r"\W+", "-", what))
+        for rel, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            with open(os.path.join(root, rel), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        subprocess.run(["git", "init", "-q", root], check=True)
+        subprocess.run(["git", "-C", root, "config", "core.autocrlf", "false"], check=True)
+        subprocess.run(["git", "-C", root, "add", "-A"], check=True)
+        base = subprocess.run(["git", "-C", root, "write-tree"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+        for rel, text in changed.items():
+            if text is None:
+                os.remove(os.path.join(root, rel))
+                continue
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            with open(os.path.join(root, rel), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        if stage:
+            subprocess.run(["git", "-C", root, "add", "-A"], check=True)
+        return root, base
+
     plants = [  # (what, the files changed or added, expected parts of the G5 and G7 commands, absent parts)
         ("a wheel generator", {"tools/vectors/gen/time/date.py": "# changed\n"},
          ["reproduce.py cxx/ time/date", "build.py"], ["--coverage"]),
@@ -371,7 +508,8 @@ def self_test():
          ["--filter-class NanoQL.Tests.Vectors.DateVectorTests"], ["reproduce.py", "FooTests"]),
         ("a changed source type", {"src/NanoQL/Time/Foo.cs": "namespace NanoQL;\n\npublic sealed class Foo\n{\n"
                                    "    // changed\n}\n"},
-         ["--filter-class NanoQL.Tests.TestSuite.FooTests"], ["FooConventionTests", "DateVectorTests", "Oracle=QLNet"]),
+         ["--filter-class NanoQL.Tests.TestSuite.FooTests", "--base"],
+         ["FooConventionTests", "DateVectorTests", "Oracle=QLNet"]),
         ("a QLNet port", {"src/NanoQL.Extensions/Bar.cs": files["src/NanoQL.Extensions/Bar.cs"] + "// changed\n"},
          ["--filter-trait Oracle=QLNet --filter-class NanoQL.Tests.QLNet.BarTests", "--qlnet"], ["FooTests"]),
         # With the filters' bound lowered below one class's filter: the whole tagged suite, unfiltered.
@@ -382,21 +520,9 @@ def self_test():
     global FILTERS_MAX
     results, bound = [], FILTERS_MAX
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        for what, planted, wanted, unwanted, *limit in plants:
+        for what, changed, wanted, unwanted, *limit in plants:
             FILTERS_MAX = limit[0] if limit else bound
-            root = os.path.join(tmp, re.sub(r"\W+", "-", what))
-            for rel, text in files.items():
-                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
-                with open(os.path.join(root, rel), "w", encoding="utf-8", newline="\n") as f:
-                    f.write(text)
-            subprocess.run(["git", "init", "-q", root], check=True)
-            subprocess.run(["git", "-C", root, "config", "core.autocrlf", "false"], check=True)
-            subprocess.run(["git", "-C", root, "add", "-A"], check=True)
-            base = subprocess.run(["git", "-C", root, "write-tree"], capture_output=True, text=True,
-                                  check=True).stdout.strip()
-            for rel, text in planted.items():
-                with open(os.path.join(root, rel), "w", encoding="utf-8", newline="\n") as f:
-                    f.write(text)
+            root, base = planted(tmp, what, changed)
             args = parse(["--quantlib", "<QuantLib>", "--cxx-root", "<cxx>", "--base", base, "--dry-run"])
             steps, _, _ = plan(args, root)
             text = "\n".join(" ".join(os.path.basename(c) if c.endswith(".py") else c for c in command)
@@ -409,6 +535,66 @@ def self_test():
             print(f"  {'ok' if ok else 'FAILED'}: {what}" + ("" if ok else f" (missing {missing}, extra {extra}; "
                                                                            f"the commands: {text.strip()!r})"))
     FILTERS_MAX = bound
+    # The generators G5 chooses for a generated file, by the gates' dry run and by --print-generators: (what, the files
+    # changed or deleted (None), reproduce.py's arguments (None for no run), whether the harness is built, the orphans,
+    # the --print-generators lines, none when it exits 1 naming the orphans).
+    vector, cxx_vector = "tests/vectors/time/date.json", "tests/vectors/cxx/time/date.json"
+    g5 = [
+        ("a vector file alone", {vector: '{"cases": [1]}\n'}, "time/date", False, [],
+         ["run=true", "cxx=false", "qlnet=false", "args=time/date"]),
+        ("a harness vector file", {cxx_vector: '{"cases": [1]}\n'}, "cxx/time/date", True, [],
+         ["run=true", "cxx=true", "qlnet=false", "args=cxx/time/date"]),
+        ("a QLNet vector file", {"tests/vectors/qlnet/foo.json": '{"cases": [1]}\n'}, "qlnet/foo", False, [],
+         ["run=true", "cxx=false", "qlnet=true", "args=qlnet/foo"]),
+        ("a presets file", {"src/NanoQL.Extensions/Conventions/Presets/calendars.xml": "<calendars a=''/>\n"},
+         "conventions/calendars", False, [], ["run=true", "cxx=false", "qlnet=false", "args=conventions/calendars"]),
+        ("a vector file deleted, its generator kept", {vector: None}, "time/date", False, [],
+         ["run=true", "cxx=false", "qlnet=false", "args=time/date"]),
+        ("a harness generator deleted with its file", {"tools/vectors/gen/cxx/time/date.py": None, cxx_vector: None},
+         None, False, [], ["run=false", "cxx=false", "qlnet=false", "args="]),
+        # A wheel generator's deletion reruns the harness's generators, as any change to a wheel generator does.
+        ("a wheel generator deleted with its file", {"tools/vectors/gen/time/date.py": None, vector: None}, "cxx/",
+         True, [], ["run=true", "cxx=true", "qlnet=false", "args=cxx/"]),
+        ("a harness generator deleted, its file left", {"tools/vectors/gen/cxx/time/date.py": None}, None, False,
+         [cxx_vector], None),
+        ("a conventions generator deleted, its presets left", {"tools/vectors/gen/conventions/calendars.py": None},
+         "cxx/", True, ["src/NanoQL.Extensions/Conventions/Presets/calendars.xml"], None),
+        # A data file reruns its folder only while the folder holds a generator.
+        ("a QLNet generator deleted with its file and its data", {"tools/vectors/gen/qlnet/foo.py": None,
+                                                                "tests/vectors/qlnet/foo.json": None,
+                                                                "tools/vectors/gen/qlnet/foo.toml": None},
+         None, False, [], ["run=false", "cxx=false", "qlnet=false", "args="]),
+        # A rename staged, which git would list by its new path alone: the old path reads as deleted.
+        ("a generator renamed, its old file left", {"tools/vectors/gen/time/date.py": None,
+                                                   "tools/vectors/gen/time/day.py": "# a wheel generator\n",
+                                                   "tests/vectors/time/day.json": '{"cases": []}\n'},
+         "cxx/ time/day", True, [vector], None, True),
+    ]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        for what, changed, wanted_args, build, wanted_orphans, wanted_lines, *stage in g5:
+            root, base = planted(tmp, what, changed, *stage)
+            steps, _, _ = plan(parse(["--quantlib", "<QuantLib>", "--cxx-root", "<cxx>", "--base", base,
+                                      "--dry-run"]), root)
+            commands = {label: command for gate, label, command, _ in steps if gate == "G5"}
+            got_args = (" ".join(commands["reproduce.py"][commands["reproduce.py"].index("tools/vectors/reproduce.py")
+                                                          + 1:]) if "reproduce.py" in commands else None)
+            got_orphans = commands.get("orphans", [None])[1:]
+            lines, status, message = print_generators(root, base, False, [])
+            printed = (lines == wanted_lines and status == 0 if wanted_lines is not None else
+                       status == 1 and not lines and all(p in message for p in wanted_orphans))
+            ok = (got_args == wanted_args and ("build.py" in commands) == build and got_orphans == wanted_orphans
+                  and printed)
+            results.append(ok)
+            print(f"  {'ok' if ok else 'FAILED'}: G5, {what}" + ("" if ok else f" (reproduce.py {got_args!r}, the "
+                                                                   f"steps {sorted(commands)}, orphans {got_orphans}; "
+                                                                   f"printed {lines} {status} {message!r})"))
+        for what, named, wanted_lines in (("no input", [], ["run=true", "cxx=true", "qlnet=true", "args="]),
+                                          ("two generators", ["time/date", "cxx/time/date"],
+                                           ["run=true", "cxx=true", "qlnet=false", "args=cxx/time/date time/date"])):
+            lines, status, _ = print_generators(root, None, True, named)
+            ok = lines == wanted_lines and status == 0
+            results.append(ok)
+            print(f"  {'ok' if ok else 'FAILED'}: G5, a dispatch with {what}" + ("" if ok else f" ({lines})"))
     # A step that can't start reds its gate and the next runs; each step's whole output is in its log, and a red
     # step's tail gives the log's path.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

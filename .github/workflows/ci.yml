@@ -743,11 +743,13 @@ jobs:
           python -I tools/check-upstream.py "$RUNNER_TEMP/QuantLib" --boost "$RUNNER_TEMP/boost/boost_1_90_0"
           --qlnet "$RUNNER_TEMP/QLNet" ${QUANTLIB_PREVIOUS:-}
       # The tools for a move to a new QuantLib release test themselves, each in temporary repositories of its own:
-      # upstream-diff.py's commands and their window, gates.py's choice of the generators and test classes to rerun.
+      # upstream-diff.py's commands and their window, gates.py's choice of the generators and test classes to rerun,
+      # and check-coverage.py's reading of the change against a base.
       - name: The move's tools, their self-tests
         run: |
           python -I tools/upstream-diff.py --self-test
           python -I tools/gates.py --self-test
+          python -I tools/check-coverage.py --self-test
 
   coverage:
     name: Coverage
@@ -815,44 +817,26 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      # Which generators rerun (docs/porting-playbook.md §8): those the change adds or changes; all of them when a
-      # shared helper or a requirements file changes; every harness generator when the harness, its client or any wheel
-      # generator changes, a superset of the harness generators that import it; every QLNet generator when QLNet's
-      # vector program changes. A QLNet shim needs the .NET SDK, not the harness.
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      # Which generators rerun (docs/porting-playbook.md §8), as tools/gates.py chooses them for the local gates:
+      # those the change adds or changes; the generator of each file a generator writes that the change adds, changes
+      # or deletes; all of them when a shared helper or a requirements file changes; every harness generator when the
+      # harness, its client or any wheel generator changes, a superset of the harness generators that import it; every
+      # QLNet generator when QLNet's vector program changes. A generated file no generator writes reds the step. A
+      # dispatch reruns the generators it names, or all of them. A QLNet shim needs the .NET SDK, not the harness.
       - name: The generators to rerun
         id: which
         env:
           GENERATORS: ${{ inputs.generators }}
         run: |
-          all=0; harness=0; gens=()
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            if [ -z "$GENERATORS" ]; then all=1; else read -ra gens <<< "$GENERATORS"; fi
+            read -ra gens <<< "$GENERATORS"
+            python -I tools/gates.py --print-generators --dispatch "${gens[@]}" >> "$GITHUB_OUTPUT"
           else
-            while IFS= read -r f; do
-              case "$f" in
-                tools/vectors/gen/*.py)
-                  g="${f#tools/vectors/gen/}"; gens+=("${g%.py}")
-                  case "$g" in cxx/*|qlnet/*) ;; *) harness=1 ;; esac ;;
-                tools/vectors/gen/*) g="${f#tools/vectors/gen/}"; gens+=("${g%/*}/") ;;
-                tools/vectors/qlnet/*) gens+=("qlnet/") ;;
-                tools/vectors/cxx.py|tools/cxx/*) harness=1 ;;
-                tools/vectors/*.py|tools/vectors/*requirements.txt) all=1 ;;
-              esac
-            done < <(git diff --name-only HEAD^1 HEAD)
+            python -I tools/gates.py --print-generators HEAD^1 >> "$GITHUB_OUTPUT"
           fi
-          [ "$harness" = 1 ] && gens+=("cxx/")
-          [ ${#gens[@]} -gt 0 ] && mapfile -t gens < <(printf '%s\n' "${gens[@]}" | sort -u)
-          args=""; [ "$all" = 0 ] && args="${gens[*]}"
-          run=false; { [ "$all" = 1 ] || [ ${#gens[@]} -gt 0 ]; } && run=true
-          cxx=false; { [ "$all" = 1 ] || [[ " ${gens[*]} " == *" cxx/"* ]]; } && cxx=true
-          qlnet=false; { [ "$all" = 1 ] || [[ " ${gens[*]} " == *" qlnet/"* ]]; } && qlnet=true
-          echo "run=$run" >> "$GITHUB_OUTPUT"; echo "cxx=$cxx" >> "$GITHUB_OUTPUT"; echo "args=$args" >> "$GITHUB_OUTPUT"
-          echo "qlnet=$qlnet" >> "$GITHUB_OUTPUT"
-          echo "rerun: ${args:-every generator} (run $run, harness $cxx, QLNet $qlnet)"
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        if: steps.which.outputs.run == 'true'
-        with:
-          python-version: "3.12"
       - name: The generators' oracle, hash-pinned
         if: steps.which.outputs.run == 'true'
         run: |

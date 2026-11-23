@@ -25,6 +25,11 @@ below).
   `nanoql-bind check`: Git for Windows checks text files out with CRLF unless told otherwise, and only a few files
   were pinned to LF. Every text file now checks out LF on every system. A clone made before the fix gets LF with
   `git rm -r -q --cached . && git reset -q --hard`, which discards uncommitted changes, or by cloning again.
+- **The tools for a move to a new QuantLib release:** `upstream-diff.py map` counted a file whose line endings
+  alone differ between the two trees as changed; the reproducibility gate, in `tools/gates.py` and in CI, didn't
+  rerun the generator of a vector file a change took or edited by itself, and now does, with a generated file no
+  generator writes a red; and `tools/check-coverage.py` read the change against `HEAD` where `gates.py --base`
+  read another base, and now takes `--base`.
 
 ## [2.3.1] - 2026-11-09
 

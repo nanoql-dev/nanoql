@@ -64,7 +64,7 @@ A docs sample's Upstream line (a file under docs/examples/ that follows a QuantL
 or takes a QuantLib test file's data) names QuantLib paths at the pin, each an entry of the name table's examples
 section, a path there allowed in the main table too: the file sits in the folder under docs/examples/ and declares the
 namespace that the entry gives, and (3) checks its copyright lines and its SPDX expression as any port's. Every
-examples entry exists at the pin, or, while a move is open, at the previous pin with a docs sample there naming it.
+examples entry exists at the pin, or, while a move is open, at the previous pin with a file there naming it.
 """
 import hashlib
 import importlib.util
@@ -886,7 +886,7 @@ class Checker:
                 if not exists(os.path.join(self.qlnet, entry)):
                     self.error("table-absent", f"tools/porting-map.json: {entry} doesn't exist under the QLNet "
                                                "checkout")
-        # An examples entry by the same rule: kept while a docs sample at the previous pin names it.
+        # An examples entry by the same rule: kept while a file at the previous pin names it.
         examples = self.table.get("examples", {})
         kept_examples = 0
         for entry in examples:
@@ -896,7 +896,7 @@ class Checker:
                 kept_examples += 1
                 continue
             self.error("table-absent", f"tools/porting-map.json: the examples entry {entry} doesn't exist at {self.pin}"
-                                       + (f", nor at {self.previous_pin} with a docs sample there naming it"
+                                       + (f", nor at {self.previous_pin} with a file there naming it"
                                           if previous is not None else ""))
         self.counts["examples"] = (sum(os.path.isfile(os.path.join(self.ql, e)) for e in examples), len(examples),
                                    kept_examples)
@@ -1120,14 +1120,16 @@ def self_write(base, files):
             f.write(text)
 
 
-def self_repository(base, pins, files, table_bin, dropped=(), row=True):
-    """The self-test's repository at base: the name table at the pins, less the dropped (section, entry) pairs; the
-    notices, the third-party row when row is set, and the table script with its committed table, table_bin; the given
-    source and test files; and the generated pages, the porting map read at both pins while the move is open."""
+def self_repository(base, pins, files, table_bin, dropped=(), row=True, replaced=None):
+    """The self-test's repository at base: the name table at the pins, less the dropped (section, entry) pairs and
+    with the replaced units given; the notices, the third-party row when row is set, and the table script with its
+    committed table, table_bin; the given source and test files; and the generated pages, the porting map read at both
+    pins while the move is open."""
     table = json.loads(json.dumps(SELF_TABLE))
     table["pin"] = pins[0]
     for section, entry in dropped:
         del table[section][entry]
+    table["replaced"].update(replaced or {})
     if pins[1] is not None:
         table["previousPin"] = pins[1]
     old, new = (os.path.join(os.path.dirname(base), "v" + v) for v in ("1.44", "1.45"))
@@ -1217,9 +1219,11 @@ def self_test():
         # directory and its row, and the example's entry, removed at v1.45, each kept by a file there naming it.
         base, text = case("open", window, opened, at_new, new, old)
         page = sources.read_text(os.path.join(base, "docs", "porting-map.md"))
-        expect("open: the map's test file is moving, its cases read at v1.44",
-               "| `foo` | moving | TestSuite/FooTests.cs | 2 of 2 cases;" in page)
-        expect("open: the map lists the unit v1.45 removed, moving", "| `gone` | moving | Removed/Gone.cs |" in page)
+        expect("open: the map's test file is moving, its status and cases read at v1.44",
+               "| `foo` | moving: ported | TestSuite/FooTests.cs | 2 of 2 cases;" in page)
+        expect("open: the map lists the unit v1.45 removed, moving",
+               "| `gone` | moving: ported | Removed/Gone.cs |" in page)
+        expect("open: the map counts the moving units", "| moving | 2 | 1 |" in page)
         expect("open: the map's introduction says the move is open",
                "A move from QuantLib v1.44 to v1.45 is open" in page)
         expect("open: the divergence page says the move is open", "A move from QuantLib v1.44 to v1.45 is open" in
@@ -1228,6 +1232,12 @@ def self_test():
         expect("open: the kept entries and the kept example counted apart",
                "table entries at the pin: 7/7, 2 of them at v1.44 alone" in text and
                "examples entries at the pin: 0/1, 1 at v1.44 alone" in text, text)
+        # A replaced unit still at v1.44 keeps its status on the map, after the moving mark.
+        base, _ = case("open-replaced", window, dict(opened, **{"src/NanoQL/Bar.cs": closed["src/NanoQL/Bar.cs"]}),
+                       at_new, new, old, dropped=(("files", "ql/bar"),), replaced={"ql/bar": "the object itself"})
+        expect("open: the map keeps a replaced unit's status, moving",
+               "| `bar` | moving: replaced: the object itself | Bar.cs |" in
+               sources.read_text(os.path.join(base, "docs", "porting-map.md")))
         # The table's loader still at v1.44: the script runs on v1.44's tree.
         case("loader-at-previous", window, dict(opened, **{
             "src/NanoQL/Foo.cs": closed["src/NanoQL/Foo.cs"]}), at_old, new, old)
