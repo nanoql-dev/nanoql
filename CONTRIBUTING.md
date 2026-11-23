@@ -69,7 +69,10 @@ The gates are in docs/porting-playbook.md §8; each passes only with its denomin
 `python -I tools/gates.py --quantlib <QuantLib v1.44 worktree> --boost <Boost 1.90.0 root> --qlnet <QLNet-v1.13.2
 checkout>` runs them in order on your working tree, each printing its exit and minutes, with the generators and the
 coverage classes your change calls for (`--cxx-root <build.py's root>` when a harness generator reruns, `--dry-run`
-to see the commands); the playbook's §10 lists what it runs. Each gate by hand:
+to see the commands); the playbook's §10 lists what it runs. Run `dotnet tool restore` once first: it installs
+Microsoft's `dotnet-coverage`, which merges the coverage runs' reports. `--members <base commit>` adds the members
+report over the files changed since that commit, and `--stop`, from another shell, ends a run with its test
+processes. Each gate by hand:
 
 - **Build:** `dotnet build NanoQL.slnx -c Release`: 0 errors and 0 warnings.
 - **Tests and vectors:** `dotnet test --solution NanoQL.slnx -c Release`, then `python -I tools/vectors/agree.py`.

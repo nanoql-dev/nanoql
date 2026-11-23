@@ -19,6 +19,14 @@ below).
   tag, in commits that each pass the gates while files sit at both releases, and the tools,
   `tools/upstream-diff.py` for QuantLib's changes and `tools/gates.py`, which runs the gates in order.
 
+### Changed
+
+- **`tools/gates.py`** runs the coverage gate in single-threaded processes side by side, their reports merged by
+  Microsoft's `dotnet-coverage` (`dotnet tool restore`), and the members report on the classes the change reaches
+  first (`--members`, `--full-rest`). A change to a type no tagged test names now has the type read, the
+  bit-identical reading gives the wheel's, the harness's and QLNet's files apart, and `--stop` ends a run with its
+  test processes.
+
 ### Fixed
 
 - **A fresh clone on Windows** failed two checks on its line endings alone, `reproduce.py conventions/` and

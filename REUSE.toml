@@ -4,7 +4,7 @@ version = 1
 [[annotations]]
 path = [
   "README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", ".github/pull_request_template.md", "NOTICE",
-  ".gitattributes", ".gitignore", "NanoQL.slnx", "Directory.Build.props",
+  ".gitattributes", ".gitignore", "NanoQL.slnx", "Directory.Build.props", ".config/dotnet-tools.json",
   ".editorconfig", "global.json", "stylecop.json", "tools/porting-map.json", "tests/vectors/**",
   "tools/vectors/qlnet/packages.lock.json", "bindings/surface.json", "bindings/roles.json", "bindings/NanoQL.Bindings.slnx",
   "bindings/NanoQL.Bind.Tests/Fixtures/shipped.json", "bindings/python/nanoql/py.typed", "bindings/replay-floor.json",
