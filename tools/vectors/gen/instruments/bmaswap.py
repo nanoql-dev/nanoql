@@ -143,7 +143,10 @@ def fixings(spec, rnd):
     """Every valid fixing date of the Libor and BMA indexes from three weeks before the swap's start to the day before
     the evaluation date, each with a fixing."""
     libor, bma = fvf.make_index(spec["liborIndex"]), ql.BMAIndex()
-    start = fvf.schedule(spec["liborSchedule"]).startDate() - 21
+    # QuantLib-Python returns a schedule's start date as a reference into the schedule, so the schedule is held for
+    # the case: read off a temporary, the date would be read after the schedule is freed.
+    schedule = fvf.schedule(spec["liborSchedule"])
+    start = schedule.startDate() - 21
     out = []
     for index, level in ((libor, 0.034), (bma, 0.026)):
         pairs = [(start + n, round(level + rnd.uniform(-0.002, 0.002), 6)) for n in range(TODAY - start)

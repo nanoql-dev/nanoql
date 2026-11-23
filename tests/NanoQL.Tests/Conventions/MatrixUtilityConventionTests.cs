@@ -7,8 +7,9 @@ namespace NanoQL.Tests.Conventions;
 
 /// <summary>
 /// The matrix utilities' conventions: the factor reduction below 2 × 2 and TAP's rank 0, size 0 and unchecked angle
-/// reads refused; the sparse ILU's refusals of a row whose elimination never ends and of a vector not of its size;
-/// Pascal's rows beyond 67 refused; QuantLib's checks and texts. And §2.6's two routes: the ILU's factors against
+/// reads refused, and the factor reduction's non-convergence refused as a <see cref="NanoQLException"/>; the sparse
+/// ILU's refusals of a row whose elimination never ends and of a vector not of its size; Pascal's rows beyond 67
+/// refused; QuantLib's checks and texts. And §2.6's two routes: the ILU's factors against
 /// ILU(k)'s defining identity, (LU)ᵢⱼ = Aᵢⱼ on the kept pattern; <c>Expm</c> against the eigendecomposition. QuantLib's
 /// values beside the refusals are its own.
 /// </summary>
@@ -54,6 +55,24 @@ public class MatrixUtilityConventionTests
         ArgumentException e = Assert.Throws<ArgumentException>(
             () => FactorReductionFunctions.FactorReduction(new Matrix(2, 3, 0.5)));
         Assert.StartsWith("Input matrix is not square", e.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheFactorReductionRefusesNonConvergenceAsANanoQLException()
+    {
+        // the vectors' refusals accept either type; QuantLib's check after its iteration is this one, by its text
+        double[] b = [0.9, 0.7, 0.5, 0.3, 0.8];
+        var m = new Matrix(b.Length, b.Length);
+        for (int i = 0; i < b.Length; ++i)
+        {
+            for (int j = 0; j < b.Length; ++j)
+            {
+                m[i, j] = i == j ? 1.0 : b[i] * b[j];
+            }
+        }
+
+        NanoQLException e = Assert.Throws<NanoQLException>(() => FactorReductionFunctions.FactorReduction(m, 0));
+        Assert.Equal("convergence not reached after 1 iterations", e.Message);
     }
 
     [Fact]

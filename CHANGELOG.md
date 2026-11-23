@@ -15,6 +15,13 @@ below).
 - **Adding to the extensions,** in [the contributing guide](CONTRIBUTING.md#adding-to-the-extensions): where code of
   your own goes, its header, its tests, and how it reaches the bindings.
 
+### Fixed
+
+- **A fresh clone on Windows** failed two checks on its line endings alone, `reproduce.py conventions/` and
+  `nanoql-bind check`: Git for Windows checks text files out with CRLF unless told otherwise, and only a few files
+  were pinned to LF. Every text file now checks out LF on every system. A clone made before the fix gets LF with
+  `git rm -r -q --cached . && git reset -q --hard`, which discards uncommitted changes, or by cloning again.
+
 ## [2.3.1] - 2026-11-09
 
 ### Added

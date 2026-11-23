@@ -670,8 +670,8 @@ NanoQL/
   test class in `TestSuite/` and `Vectors/`, `[Trait("Oracle", "QLNet")]` on every one in `QLNet/`, and
   `[Trait("Oracle", "Reference")]` on every one in `Reference/`. A ported case asserts only its oracle's expectations;
   where nanoql diverges, the assertion moves to `Divergences/` (or `Divergences/QLNet/`). A test checks the placement.
-- **Line endings:** `*.json` and `docs/porting-map.md` keep LF on every checkout (`.gitattributes`), and generators
-  write LF, so byte comparisons hold on a fresh clone.
+- **Line endings:** every text file checks out LF on every system (`.gitattributes`' `* text=auto eol=lf`), and
+  generators write LF, so byte comparisons hold on a fresh clone.
 - **Python:** the generators and tools run in a virtual environment at `.venv`, installed from the two hash-pinned
   files, with every input hash-checked:
   ```

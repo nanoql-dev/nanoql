@@ -99,10 +99,6 @@ jobs:
     continue-on-error: ${{ matrix.os != 'windows-2022' }}
     timeout-minutes: 90
     steps:
-      - name: Check out with LF line endings, as the working clones are
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -223,10 +219,6 @@ jobs:
       JEXTRACT_URL: https://download.java.net/java/early_access/jextract/22/6/openjdk-22-jextract+6-47_linux-x64_bin.tar.gz
       JEXTRACT_SHA256: a6a42d5b5f4bff119455daadd1ccec9389b2554aea3342f391577843769cc7ec
     steps:
-      - name: Check out with LF line endings, as the working clones are
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -287,10 +279,6 @@ jobs:
       NANOQL_REPLAY_TOLERANCE: "0"
       NANOQL_REPLAY_ABS_TOLERANCE: "0"
     steps:
-      - name: Check out with LF line endings, as the working clones are
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -698,10 +686,6 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Check out with LF line endings, as the working clones are
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -768,10 +752,6 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Check out with LF line endings, as the working clones are
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
@@ -825,10 +805,6 @@ jobs:
     env:
       CXX_ROOT: ${{ github.workspace }}/../cxx
     steps:
-      - name: Check out with LF line endings, as the working clones are
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2

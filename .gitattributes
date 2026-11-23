@@ -1,7 +1,4 @@
-* text=auto
-*.json text eol=lf
-docs/porting-map.md text eol=lf
-docs/divergences.md text eol=lf
+* text=auto eol=lf
 # Kept as written: the read files the Excel repro vectors embed, and the desk's conventions, whose hash names a provider.
 bindings/excel/tests/repro/workbooks/files/** -text
 bindings/excel/xltests/Fixtures/desk-conventions.xml -text
