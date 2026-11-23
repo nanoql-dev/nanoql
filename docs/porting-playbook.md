@@ -14,7 +14,7 @@ work is in [porting-plan.md](porting-plan.md), and what is ported so far is in [
 
 - **Source:** QuantLib `v1.44` (`ab4cb476d35f7275834bc05b47d1324403d1823b`), read from a detached worktree of the tag:
   `git -C <QuantLib clone> worktree add --detach <path> v1.44`. Porting never reads a branch that has moved past the
-  tag.
+  tag. A move to a new QuantLib release follows §10.
 - **Files:** one `.cs` file per type, named after the type, in the folder the name table (`tools/porting-map.json`)
   gives its QuantLib file. Every type split from one QuantLib `.hpp`/`.cpp` pair carries that pair's header.
 - **Header:** every ported file starts with lines of this form. The example is `ql/time/calendars/target.{hpp,cpp}`,
@@ -684,7 +684,8 @@ NanoQL/
 
 ## 6 Not ported
 
-- deprecated APIs, and `ql/legacy`;
+- deprecated APIs, and `ql/legacy`; an API already ported that a later release deprecates stays, marked `[Obsolete]`
+  with QuantLib's message, for two nanoql releases and a year and until the pin passes QuantLib's removal (§10);
 - QuantLib's plumbing that §2 replaces or removes (observers, handles, lazy objects, `Settings`, the index manager,
   the pricing-engine base classes, the `std::visit` helpers), and the replaced types, errors and null helpers;
 - C++ platform headers and the include-only `all.hpp` files;
@@ -824,7 +825,8 @@ Every port of QuantLib is checked against QuantLib itself, and every port of QLN
   per vector file, `tools/vectors/gen/qlnet/<QLNet path>.py`, builds the program into a temporary folder and runs its
   subcommand, so one generator writes one file, `tests/vectors/qlnet/<QLNet path>.json`, read by a test class under
   `QLNet/Vectors/` named `<Name>VectorTests`. The shims need the .NET SDK that `global.json` names, not the wheel.
-  `VectorFile.Load` reads a file under `qlnet/` only with QLNet's pin, and every other only with QuantLib's.
+  `VectorFile.Load` reads a file under `qlnet/` only with QLNet's pin, and every other only with QuantLib's, or while
+  a move to a new QuantLib release is open with the previous pin's (§10).
 - **Excel's repro vectors:** a cell's export, `nqlxlRepro` (docs/excel.md), is a vector in this envelope, its inputs
   the cell's worksheet calls. A user's export becomes a test in the Excel solution: the vector and the workbook it came
   from, under `bindings/excel/tests/repro/`, replayed through the experimental tests' build with each number under
@@ -850,15 +852,16 @@ Every port of QuantLib is checked against QuantLib itself, and every port of QLN
 
 ## 8 Gates
 
-Every commit that ports code passes these gates, each with its denominator.
+Every commit that ports code passes these gates, each with its denominator. `tools/gates.py` runs their commands in
+order and prints each one's result and minutes (§10, step 8).
 
 | Gate | Command | Passes when |
 |---|---|---|
 | Build | `dotnet build NanoQL.slnx -c Release`, incremental while fixes land; with `--no-incremental` for the commit's gates | 0 errors, 0 warnings, all projects built. The AOT and trim analyzers run through `IsAotCompatible`; SA1402 and SA1649 run as errors. |
 | Tests | `dotnet test --solution NanoQL.slnx -c Release`, plain, with `NANOQL_BITID_DIR` naming an emptied folder for the vectors' bit-identical tallies; never under coverage, whose instrumentation moves the last bits of some results | passed = total, failed 0, skipped 0. |
-| Vectors | part of the tests, counted per vector file by `tools/vectors/count.py`; then `.venv\Scripts\python -I tools/vectors/agree.py` | every compared output within tolerance, counting outputs, not cases; with the number of overridden outputs. Every twin on `agree.py`'s list agrees with its wheel file: the same case names and inputs, every output within tolerance, and kinds and scales exactly; it prints the outputs agreeing M/M and how many are bit-identical. The bit-identical reading per vector file comes from the tests' run: `VectorAssert` writes each file's real outputs and those equal to the vector's bit for bit into `NANOQL_BITID_DIR`. |
-| Licensing | `.venv\Scripts\reuse lint`, then `.venv\Scripts\python -I tools/check-upstream.py <QuantLib v1.44 worktree> --boost <Boost 1.90.0 root> --qlnet <QLNet-v1.13.2 checkout>` | (1) `reuse lint` reports the project compliant. (2) Every `.cs` file under `src/NanoQL/` and `tests/NanoQL.Tests/TestSuite/` carries an Upstream line whose paths exist at the pin, in the folder and namespace the name table gives, or is listed in `tools/no-upstream.txt`; so is every other `.cs`, `.py`, `.cpp` and `.hpp` file, but a docs sample under `docs/examples/` that carries an Upstream line, which sits in the folder and declares the namespace the name table's `examples` section gives; every test file's namespace names its folder; and every `// Replaced:`, `// Moved:` and `// Not ported:` line holds (§1). (3) Every `Copyright (C)` line of the named upstream files appears verbatim, read as §1 says; every third-party block `tools/third-party-notices.txt` lists for them appears whole, every line in order, in the file's header and in `THIRD_PARTY_NOTICES.md`, read from the row's source, with its licence in the SPDX expression; a Boost port's header holds as §1 says. (4) The files with a `// Partial:` line are exactly those `porting-plan.md` lists. (5) Regenerating `porting-map.md` reproduces the committed file; every file the name table marks replaced or not ported exists at the pin; and no Upstream line names a not-ported file. (6) Regenerating the tables (§1) with each script under `tools/tables/` into a temporary folder writes bytes identical to the committed files, and every `.bin` file under `src/NanoQL/` is one they write. (7) Regenerating `divergences.md` from the `Divergences/` tests with `tools/divergences.py` reproduces the committed page byte for byte: one entry per test class, with its file, its summary and its facts' names; a difference names the first entry that differs, or the missing page. **The Boost root** is Boost 1.90.0's release tree: `tools/cxx/build.py`'s `boost_1_90_0` (§7.1), or `boost_1_90_0.zip` from `https://archives.boost.io/release/1.90.0/source/`, checked against its SHA-256, `bdc79f179d1a4a60c10fe764172946d0eeafad65e576a8703c4d89d49949973c`, and extracted with Python's `zipfile` (Windows' `tar` skips one file). `--boost` is required whenever an Upstream line names a Boost path. **The QLNet checkout** is §7.1's, at the tag's commit with a clean status; `--qlnet` is required whenever an Upstream line names a QLNet path, and then (2) covers `tests/NanoQL.Tests/QLNet/` as it covers `TestSuite/`, a QLNet port's header holds as §1 says, every `qlnet` entry of the name table exists in the checkout, and `THIRD_PARTY_NOTICES.md`'s fenced block under its `## QLNet` heading is QLNet's `LICENSE` at the tag, verbatim. (7)'s page lists the `Divergences/QLNet/` tests in a section of their own. `reuse lint` also lints the ignored build output under a folder none of whose files is in git's index yet, a false red: in a change that adds such a folder, run it on a tree without build output (`git clean -fdX -- <new folders>`) or after `git add -N <new folders>`. |
-| Reproducibility | `.venv\Scripts\python -I tools/vectors/reproduce.py [--jobs <n>] [<generators>]`, the generators run n at a time (the processor count by default), a folder named by its path ending in `/` (`cxx/`); for harness generators, after `tools/cxx/build.py`, with `NANOQL_HARNESS` set and `tools/vectors/cxx.py --self-test` passing | rerunning each generator the commit adds or changes, or all of them when the shared helpers or the requirements change, writes bytes identical to the committed files, compared outside git. Harness generators rerun when the commit adds or changes them; all of them when the harness's source, its client, the shared helpers or the requirements change; and one also when a wheel generator it imports changes. QLNet's generators (§7.2) rerun as the harness's do: each the commit adds or changes, and all of them (`qlnet/`) when anything under `tools/vectors/qlnet/` changes. |
+| Vectors | part of the tests, counted per vector file by `tools/vectors/count.py`; then `.venv\Scripts\python -I tools/vectors/agree.py` | every compared output within tolerance, counting outputs, not cases; with the number of overridden outputs. Every twin on `agree.py`'s list agrees with its wheel file: the same QuantLib version, the same case names and inputs, every output within tolerance, and kinds and scales exactly; it prints the outputs agreeing M/M and how many are bit-identical. The bit-identical reading per vector file comes from the tests' run: `VectorAssert` writes each file's real outputs and those equal to the vector's bit for bit into `NANOQL_BITID_DIR`. |
+| Licensing | `.venv\Scripts\reuse lint`, then `.venv\Scripts\python -I tools/check-upstream.py <QuantLib v1.44 worktree> --boost <Boost 1.90.0 root> --qlnet <QLNet-v1.13.2 checkout>`, with `--previous <QuantLib worktree at the previous pin>` while a move is open (§10) | (1) `reuse lint` reports the project compliant. (2) Every `.cs` file under `src/NanoQL/` and `tests/NanoQL.Tests/TestSuite/` carries an Upstream line whose paths exist at the pin, in the folder and namespace the name table gives, or is listed in `tools/no-upstream.txt`; so is every other `.cs`, `.py`, `.cpp` and `.hpp` file, but a docs sample under `docs/examples/` that carries an Upstream line, which sits in the folder and declares the namespace the name table's `examples` section gives; every test file's namespace names its folder; and every `// Replaced:`, `// Moved:` and `// Not ported:` line holds (§1). (3) Every `Copyright (C)` line of the named upstream files appears verbatim, read as §1 says; every third-party block `tools/third-party-notices.txt` lists for them appears whole, every line in order, in the file's header and in `THIRD_PARTY_NOTICES.md`, read from the row's source, with its licence in the SPDX expression; a Boost port's header holds as §1 says. (4) The files with a `// Partial:` line are exactly those `porting-plan.md` lists. (5) Regenerating `porting-map.md` reproduces the committed file; every file the name table marks replaced or not ported exists at the pin; and no Upstream line names a not-ported file. (6) Regenerating the tables (§1) with each script under `tools/tables/` into a temporary folder writes bytes identical to the committed files, and every `.bin` file under `src/NanoQL/` is one they write. (7) Regenerating `divergences.md` from the `Divergences/` tests with `tools/divergences.py` reproduces the committed page byte for byte: one entry per test class, with its file, its summary and its facts' names; a difference names the first entry that differs, or the missing page. **The Boost root** is Boost 1.90.0's release tree: `tools/cxx/build.py`'s `boost_1_90_0` (§7.1), or `boost_1_90_0.zip` from `https://archives.boost.io/release/1.90.0/source/`, checked against its SHA-256, `bdc79f179d1a4a60c10fe764172946d0eeafad65e576a8703c4d89d49949973c`, and extracted with Python's `zipfile` (Windows' `tar` skips one file). `--boost` is required whenever an Upstream line names a Boost path. **The QLNet checkout** is §7.1's, at the tag's commit with a clean status; `--qlnet` is required whenever an Upstream line names a QLNet path, and then (2) covers `tests/NanoQL.Tests/QLNet/` as it covers `TestSuite/`, a QLNet port's header holds as §1 says, every `qlnet` entry of the name table exists in the checkout, and `THIRD_PARTY_NOTICES.md`'s fenced block under its `## QLNet` heading is QLNet's `LICENSE` at the tag, verbatim. (7)'s page lists the `Divergences/QLNet/` tests in a section of their own. `reuse lint` also lints the ignored build output under a folder none of whose files is in git's index yet, a false red: in a change that adds such a folder, run it on a tree without build output (`git clean -fdX -- <new folders>`) or after `git add -N <new folders>`. **Each QuantLib tree's** `ql/version.hpp` gives its pin's version as `QL_VERSION` (`"1.44"` at `v1.44`). **While a move is open** (§10), the name table holding `previousPin`, `--previous` is required, and refused otherwise: an Upstream line names the pin or the previous pin, and every check reads the file against its own pin's tree. |
+| Reproducibility | `.venv\Scripts\python -I tools/vectors/reproduce.py [--jobs <n>] [<generators>]`, the generators run n at a time (the processor count by default), a folder named by its path ending in `/` (`cxx/`); for harness generators, after `tools/cxx/build.py`, with `NANOQL_HARNESS` set and `tools/vectors/cxx.py --self-test` passing | rerunning each generator the commit adds or changes, or all of them when the shared helpers or the requirements change, writes bytes identical to the committed files, compared outside git. Harness generators rerun when the commit adds or changes them; all of them when the harness's source, its client, the shared helpers or the requirements change; and one also when a wheel generator it imports changes. QLNet's generators (§7.2) rerun as the harness's do: each the commit adds or changes, and all of them (`qlnet/`) when anything under `tools/vectors/qlnet/` changes. While a move is open (§10), a generator whose committed file is at the previous pin is skipped and counted when a folder or a full run reaches it, and is a red when named by itself. |
 | Coverage | `dotnet test --solution NanoQL.slnx -c Release --filter-trait "Oracle=QuantLib" --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml --coverage-settings tests\NanoQL.Tests\CodeCoverage.xml --results-directory TestResults\coverage`, the commit's tagged classes (`--filter-class`); at a step's last commit also the rest of the suite's run, the same with `--filter-not-trait "Oracle=QuantLib"` (or `--filter-not-class` for each of the commit's classes) into `TestResults\coverage-rest`, the two runs' counts adding up to the suite's; each from the repository root into an emptied folder; then `.venv\Scripts\python -I tools/check-coverage.py TestResults\coverage`, at the last commit with `--all TestResults\coverage-rest --since <the step's base commit>`. For QLNet ports, a second tagged run, the same command with `--filter-trait "Oracle=QLNet"` into `TestResults\coverage-qlnet`, read by `--qlnet TestResults\coverage-qlnet`; the rest of the suite's run then leaves out both traits (`--filter-not-trait` twice), so the three add up to the suite | Every public type the commit ports that has executable lines has covered lines from the tests marked `Oracle=QuantLib`, or for a QLNet port `Oracle=QLNet`, each type on its own oracle's run (§9.5). Types the report doesn't list (enums, interfaces, delegates, abstract types with no bodies, types holding only fields or constants) are listed apart by name and count, and so are types whose only code is equality nanoql adds. The line coverage of the commit's ported files is reported, with no threshold. At a step's last commit it also prints, without failing, the public members of the files the step ports that no test of any kind reaches, reading the two runs' reports merged (§9.5); a missing or second report is a red. A constructor the source doesn't declare (field and property initialisers, a primary constructor's parameters) counts as no code. |
 
 ## 9 Checking every member
@@ -933,5 +936,117 @@ the first run's, so each type passes against the library it comes from. A QLNet 
   member with no declaration of its own (an implicit or primary constructor, a positional record's members);
   auto-property accessors, which the report leaves out; and an explicit interface implementation, reached through
   its interface but not declared `public`.
+
+## 10 Moving to a new QuantLib release
+
+A move takes nanoql from its pin to a new QuantLib release in a series of commits, each passing every gate. It needs
+what the gates need (§8), a QuantLib clone holding both tags, and two tools: `tools/upstream-diff.py`, which maps
+QuantLib's changes onto nanoql's files, moves the files those changes leave alone and compares the regenerated vectors,
+and `tools/gates.py`, which runs the gates in order. Each gives its usage at its top, and each one's `--self-test`
+checks it in temporary repositories of its own.
+
+- **The window:** while a move is open, the name table holds `previousPin` beside `pin`, and each gate accepts a file
+  at either pin, reading it against its own pin's QuantLib. The licensing gate takes the previous tag's worktree as
+  `--previous`; the porting map lists the units still at the previous pin as moving; the tests load a vector file at
+  either version; and the reproducibility gate skips and counts a generator whose committed file is at the previous
+  pin, which the new wheel can't reproduce, and reds when such a generator is named by itself, as a change to it names
+  it: a changed generator writes its file at the pin. A twin (§7.1) moves with its wheel file. The first commit opens
+  the window and the last closes it, and no release is made in between: a nanoql release follows one QuantLib release,
+  and the release workflow refuses a tag while the table holds `previousPin`.
+- **A pull request of one unit** works the same way, where the unit's moving vector files read no other unported
+  change (step 6).
+
+1. **When:** from the release's tag, once PyPI has its QuantLib-Python wheel (1.44's came 3.4 hours after its tag,
+   1.43's 25 hours after); never from QuantLib's master, for which no wheel is built.
+2. **The oracle at the tag:**
+   - a detached worktree of each tag (§1);
+   - the configuration, the pin's homes, each read by a gate: the name table's `pin`, which step 5's `move` writes;
+     `tools/cxx/build.py`'s `QUANTLIB_VERSION` and `QUANTLIB_COMMIT`; `tools/cxx/CMakeLists.txt`'s `find_package`;
+     `tools/vectors/cxx.py`'s and `tools/vectors/vectors.py`'s `QUANTLIB`; the wheel's line in
+     `tools/vectors/requirements.txt`, with its hash from PyPI; `Directory.Build.props`'s `QuantLibVersion`; and CI's
+     `QUANTLIB_TAG` and `QUANTLIB_COMMIT`. `upstream-diff.py census <old pin>` lists every mention of the old pin left
+     in tracked files, the configuration's lines first;
+   - the venv reinstalled from the requirements (§5), and the wheel's build settings rechecked (§7.1);
+   - the harness rebuilt: `build.py <root> --quantlib <new worktree> --clean`. A harness unit that calls an API the
+     tag deprecates wraps the call in QuantLib's `QL_DEPRECATED_DISABLE_WARNING` and `QL_DEPRECATED_ENABLE_WARNING`,
+     since the harness builds with warnings as errors. Then `cxx.py --self-test` (§7.2).
+3. **The map:** `upstream-diff.py map <old worktree> <new worktree> --out <folder> --log <QuantLib clone> <old tag>
+   <new tag>`, every row read: each nanoql file's class (gone, deprecated, code, comments, header or tag); the units
+   and directories the release adds and removes; the cases each test class gains; each `// Moved:` line in a changed
+   test file, re-pointable or lost; the deprecation markers a ported file gains; the name table's entries the new tree
+   lacks; and the `Divergences/` classes citing a QuantLib pull request merged between the tags. About a minute.
+4. **The vectors:** `reproduce.py --write <folder>`, every generator on the new wheel and harness, then
+   `upstream-diff.py vectors <folder>`: each committed file the same bytes, its version only, within the tolerance,
+   beyond it, its kinds changed, or its cases. A generator the new wheel breaks (a removed overload) is fixed to the
+   new API in the move, and a skip that pinned the old behaviour retires with it. About three minutes.
+5. **The opening commit:**
+   - `upstream-diff.py move <old worktree> <new worktree> --open`: the table's `previousPin` and `pin`; every file of
+     the tag and header classes at the new pin, with its copyright lines and its `// Moved:` lines re-pointed (a file
+     with a lost one stays); and `THIRD_PARTY_NOTICES.md`'s QuantLib licence;
+   - the two generated pages, which name the pins: `porting-map.py <new worktree> --previous <old worktree>`, which
+     lists the units still at the old pin as moving, and `divergences.py`. Each move below regenerates them too;
+   - `upstream-diff.py vectors <folder> --take same-values`: the files whose every output is bit-identical, their
+     version alone moving. A file whose values move, even within the tolerance, waits for its units;
+   - the configuration (step 2), with a `QuantLibPreviousVersion` item beside `QuantLibVersion` in
+     `Directory.Build.props` and `QUANTLIB_PREVIOUS_COMMIT`, the old tag's commit, beside `QUANTLIB_COMMIT` in CI;
+   - in `bindings/wheel-routes.json`'s exclusions, a `moving:` entry for each name the wheel parity check lists as a
+     gap, a new class or a function constructing one, naming its unit
+     (`"ShiftedYieldTermStructure": "moving: ql/termstructures/yield/shiftedtermstructure.hpp"`);
+   - then every gate (step 8), the coverage gate with `--g7-all`: with nearly every file's pin moved, it reads nearly
+     every type, so an old gap in the tagged coverage surfaces, and is closed before the opening lands.
+6. **A commit per group of units,** each small enough to review as one:
+   - **The group:** every changed unit that one of its moving vector files reads, since a file's values come from
+     every unit its generator calls (an index's fixings through its calendar). The tests show a missed one as a file
+     failing at both pins, and the group widens.
+   - **Its steps:** the code and the new cases ported; a file with a `// Moved:` line the map lists as lost moved by
+     hand, its Upstream line, its copyright lines (`upstream-diff.py header <new worktree> <QuantLib file>...` prints
+     them) and the line re-pointed; then `upstream-diff.py move <old worktree> <new worktree> --units <unit>...`
+     (`ql/time/calendars/china`), which moves the group's other files and refuses while one with a lost line is left
+     (a file naming several changed units moves once one call names them all, and the command says which it waits
+     for); the two pages regenerated; `upstream-diff.py vectors <folder> --take <path>...` for the group's vector
+     files; and the `moving:` exclusion of each class the group ports removed, since the parity check reds an
+     exclusion for a name the bindings make.
+   - **Deprecations:** an API nanoql ports that the release deprecates is marked `[Obsolete]` with QuantLib's message,
+     which the bindings carry into each language, and kept for two nanoql releases and a year, the stable API's rule
+     (CHANGELOG.md's Versions), and until the pin passes QuantLib's removal.
+   - **Divergences the release settles:** each `Divergences/` class the map lists is read against the new code, and
+     retired, its QuantLib case into `TestSuite/`, or kept with its text re-read.
+   - **Fixes taken ahead of the pin:** the `UpstreamFixes` classes' cases move into their `TestSuite/` classes, and the
+     vector tests' skips and pinned throws for them go.
+   - **New units:** the move decides which of the release's new units it ports; the rest stay "not started" on the
+     porting map, or "not ported" where §6 rules them out (an include-only header). Each new wheel class is ported,
+     given a route or excluded with its own reason by the closing commit.
+   - **The bindings:** regenerated for the API the group changes, `nanoql-bind update` and `excel update`, then
+     `check` and `excel check`, with the bindings tool's own tests when `bindings/surface.json` changes
+     (CONTRIBUTING.md's Bindings).
+   - **The examples:** `build.py <root> --quantlib <new worktree> --examples --examples-out <folder>` builds QuantLib's
+     examples that the docs quote against the installed QuantLib and saves what each prints; the pages quoting them,
+     which `ExamplesTests` checks, are compared with it.
+   - **The prose:** census's lines in the docs, the divergence tests, the generators and the library's comments, each
+     re-read where the group's units changed.
+7. **The closing commit:** `upstream-diff.py move <old worktree> <new worktree> --close`, which refuses while a file
+   or a vector file is at the previous pin or a `moving:` exclusion is left, then removes `previousPin`; the
+   `QuantLibPreviousVersion` item and `QUANTLIB_PREVIOUS_COMMIT` removed, so census lists no configuration line; the
+   two pages regenerated, `porting-map.py` without `--previous`; and the gates without `--previous`.
+8. **The gates:** `tools/gates.py --quantlib <new worktree> [--previous <old worktree>] --boost <Boost 1.90.0 root>
+   --qlnet <QLNet-v1.13.2 checkout> --cxx-root <build.py's root>` runs §8's gates on the working tree in order,
+   numbered as the maintainers number them, each printing its exit and minutes, a red not stopping the rest, and each
+   step's whole output kept in `TestResults/gates-logs/`:
+   - G1, the build: `dotnet build NanoQL.slnx -c Release --no-incremental`;
+   - G2, the tests: `dotnet test --solution NanoQL.slnx -c Release --no-build`, with `NANOQL_BITID_DIR` at
+     `TestResults/gates-bitid`;
+   - G3, the vectors: `count.py`, `agree.py` and the bit-identical tallies;
+   - G4, licensing: `reuse lint`, then `check-upstream.py` with the roots;
+   - CI's quick checks: the wheel parity check, `nanoql-bind check` and, on Windows, `nanoql-bind excel check`;
+   - G5, reproducibility: the generators §8 names for the change, or those `--generators` names, with `build.py` and
+     `cxx.py --self-test` first when a harness generator runs;
+   - G7, coverage: the tagged classes of the test files the change touches and of those naming a type it changes, or
+     the whole tagged suite with `--g7-all` or when their filters would pass 24,000 characters (Windows' command line
+     takes 32,767); QLNet's run when the change reaches a QLNet port; then `check-coverage.py`.
+     `--members <base commit>` adds the rest of the suite's run and the members report.
+
+   `--dry-run` prints the commands. On a 32-core machine, for a move to QuantLib's master of 20 November 2026, the C++
+   build took about 2 minutes, the regeneration about 3, and the gates about 20, 12 of them the coverage run over the
+   whole tagged suite.
 
 <!-- REUSE-IgnoreEnd -->

@@ -14,6 +14,7 @@ against QuantLib. Anything QuantLib lacks (a new convention, model or feature) g
   pricers are stateless.
 - Results must match QuantLib's test vectors within the tolerance in docs/porting-playbook.md; the test suite
   blocks the merge otherwise.
+- Moving to a new QuantLib release follows the playbook's §10, from the release's tag.
 
 ## Adding to the extensions
 
@@ -64,7 +65,11 @@ A release, the maintainers', follows [docs/releasing.md](docs/releasing.md).
 
 ## Running the gates yourself
 
-The gates are in docs/porting-playbook.md §8; each passes only with its denominator full. From the repository root:
+The gates are in docs/porting-playbook.md §8; each passes only with its denominator full. From the repository root,
+`python -I tools/gates.py --quantlib <QuantLib v1.44 worktree> --boost <Boost 1.90.0 root> --qlnet <QLNet-v1.13.2
+checkout>` runs them in order on your working tree, each printing its exit and minutes, with the generators and the
+coverage classes your change calls for (`--cxx-root <build.py's root>` when a harness generator reruns, `--dry-run`
+to see the commands); the playbook's §10 lists what it runs. Each gate by hand:
 
 - **Build:** `dotnet build NanoQL.slnx -c Release`: 0 errors and 0 warnings.
 - **Tests and vectors:** `dotnet test --solution NanoQL.slnx -c Release`, then `python -I tools/vectors/agree.py`.
@@ -92,6 +97,11 @@ The gates are in docs/porting-playbook.md §8; each passes only with its denomin
   later and Maven: `python bindings/java/stage.py --library <folder> --jextract <jextract 22> --test-exports`, then
   `mvn test -Dnanoql.library=<folder>/lib/<the library>` in `bindings/java`. The native build needs the platform's C
   toolchain (on Windows, Visual Studio's C++ tools, with the Visual Studio Installer's folder on `PATH`) and CMake.
+  The wheel parity check, which CI's bindings job runs, needs only Python and the requirements' wheel:
+  `python -I tools/bindings/wheelparity.py <the wheel's QuantLib.py> bindings/surface.json bindings/wheel-routes.json
+  --fail-on-gap` fails on a class QuantLib-Python constructs, or a function constructing one, that crosses to no
+  binding and has no route or exclusion in `bindings/wheel-routes.json`, and on a route or exclusion left for a name
+  the bindings make (docs/bindings.md).
 - **Excel,** on Windows, when the change touches the public API or the Excel add-in (docs/excel.md):
   `dotnet build bindings/excel/NanoQL.Excel.slnx -c Release`, after the native build above, whose `NanoQL.Native.dll`
   the error table's test reads, then `dotnet test --project bindings/excel/NanoQL.Excel.Tests -c Release`.

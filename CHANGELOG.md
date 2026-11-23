@@ -14,6 +14,10 @@ below).
   negotiable certificate of deposit derived from `RelativeDateRateHelper`, with its example and tests (#30).
 - **Adding to the extensions,** in [the contributing guide](CONTRIBUTING.md#adding-to-the-extensions): where code of
   your own goes, its header, its tests, and how it reaches the bindings.
+- **Moving to a new QuantLib release,** in
+  [the porting playbook](docs/porting-playbook.md#10-moving-to-a-new-quantlib-release): the steps from the release's
+  tag, in commits that each pass the gates while files sit at both releases, and the tools,
+  `tools/upstream-diff.py` for QuantLib's changes and `tools/gates.py`, which runs the gates in order.
 
 ### Fixed
 
