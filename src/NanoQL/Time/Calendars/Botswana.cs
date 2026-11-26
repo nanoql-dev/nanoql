@@ -28,23 +28,26 @@ namespace NanoQL.Time;
 /// <item><description>Saturdays</description></item>
 /// <item><description>Sundays</description></item>
 /// <item><description>New Year's Day, January 1st</description></item>
+/// <item><description>January 2nd</description></item>
 /// <item><description>Good Friday</description></item>
 /// <item><description>Easter Monday</description></item>
 /// <item><description>Labour Day, May 1st</description></item>
 /// <item><description>Ascension</description></item>
 /// <item><description>Sir Seretse Khama Day, July 1st</description></item>
-/// <item><description>Presidents' Day</description></item>
+/// <item><description>Presidents' Day, third Monday of July, and the following Tuesday</description></item>
 /// <item><description>Independence Day, September 30th</description></item>
 /// <item><description>Botswana Day, October 1st</description></item>
 /// <item><description>Christmas, December 25th</description></item>
 /// <item><description>Boxing Day, December 26th</description></item>
+/// <item><description>Public holiday in honour of former President Festus Mogae, May 15th, 2026</description></item>
 /// </list>
 /// </para>
 /// <para>
-/// The Tuesday after a Monday October 1st or a Monday Boxing Day is a holiday, as the Act's proviso says;
-/// QuantLib observes the proviso's Tuesday for January 2nd alone: a documented divergence. January 2nd itself,
-/// which the Act's schedule holds, and the Tuesday after Presidents' Day, which the stock exchange observes, are
-/// kept as QuantLib has them.
+/// The days follow the Act as QuantLib's master has them since 1.44 (#2945): January 2nd itself, which the Act's
+/// schedule holds, the Tuesday after Presidents' Day, which the stock exchange observes, the Tuesday after a Monday
+/// October 1st or a Monday Boxing Day, as the Act's proviso says, and May 15th, 2026. QuantLib 1.44 observes the
+/// proviso's Tuesday for January 2nd alone, and holds Tuesday October 3rd after a Sunday October 1st, which the
+/// provisos don't give: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Botswana : Calendar
@@ -94,8 +97,8 @@ public sealed class Botswana : Calendar
             int y = date.Year;
             int em = WesternImpl.EasterMonday(y);
             if (WesternImpl.IsWeekend(w)
-                // New Year's Day (possibly moved to Monday or Tuesday)
-                || ((d == 1 || (d == 2 && w == Weekday.Monday) || (d == 3 && w == Weekday.Tuesday))
+                // New Year's Day and January 2nd (possibly moved to Monday or Tuesday)
+                || ((d == 1 || d == 2 || (d == 3 && (w == Weekday.Monday || w == Weekday.Tuesday)))
                     && m == Month.January)
                 // Good Friday
                 || (dd == em - 3)
@@ -111,18 +114,21 @@ public sealed class Botswana : Calendar
                     && m == Month.July)
                 // Presidents' Day (third Monday of July)
                 || ((d >= 15 && d <= 21) && w == Weekday.Monday && m == Month.July)
+                // Tuesday following Presidents' Day
+                || ((d >= 16 && d <= 22) && w == Weekday.Tuesday && m == Month.July)
                 // Independence Day, September 30th (possibly moved to Monday)
                 || ((d == 30 && m == Month.September) ||
                     (d == 1 && w == Weekday.Monday && m == Month.October))
-                // Botswana Day, October 1st (possibly moved to Monday or Tuesday; the Tuesday after it on a Monday)
-                || ((d == 1 || (d == 2 && w == Weekday.Monday) || (d == 3 && w == Weekday.Tuesday)
-                    || (d == 2 && w == Weekday.Tuesday))
+                // Botswana Day, October 1st (possibly moved to Monday or Tuesday)
+                || ((d == 1 || (d == 2 && (w == Weekday.Monday || w == Weekday.Tuesday)))
                     && m == Month.October)
                 // Christmas
                 || (d == 25 && m == Month.December)
-                // Boxing Day (possibly moved to Monday; the Tuesday after it on a Monday)
-                || ((d == 26 || (d == 27 && w == Weekday.Monday) || (d == 27 && w == Weekday.Tuesday))
+                // Boxing Day (possibly moved to Monday or Tuesday)
+                || ((d == 26 || (d == 27 && (w == Weekday.Monday || w == Weekday.Tuesday)))
                     && m == Month.December)
+                // Public holiday in honour of former President Festus Mogae, May 15th (only 2026)
+                || (d == 15 && m == Month.May && y == 2026)
                 )
             {
                 return false;

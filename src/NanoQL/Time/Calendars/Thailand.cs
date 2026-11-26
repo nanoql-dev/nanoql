@@ -36,7 +36,7 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// Other holidays for which no rule is given (data available for 2000-2025 with some years missing)
+/// Other holidays for which no rule is given (data available for 2000-2027 with some years missing)
 /// <list type="bullet">
 /// <item><description>Makha Bucha Day</description></item>
 /// <item><description>Wisakha Bucha Day</description></item>
@@ -45,6 +45,10 @@ namespace NanoQL.Time;
 /// <item><description>Chulalongkorn Day</description></item>
 /// <item><description>Other special holidays</description></item>
 /// </list>
+/// </para>
+/// <para>
+/// The 2026 and 2027 data, and 2025's two additional special holidays, are QuantLib's master's since 1.44 (#3038),
+/// where QuantLib 1.44's data end in 2025: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Thailand : Calendar
@@ -405,8 +409,28 @@ public sealed class Thailand : Calendar
                 || (d == 7 && m == Month.April) // Substitution for Chakri Memorial Day (Sunday 6th April 2025)
                 || (d == 5 && m == Month.May) // Substitution for Coronation Day (Sunday 4th May 2025)
                 || (d == 12 && m == Month.May) // Wisakha Bucha Day
+                || (d == 2 && m == Month.June) // Additional special holiday
                 || (d == 10 && m == Month.July) // Substitution for Asarnha Bucha Day (Tuesday 20th July 2025)
+                || (d == 11 && m == Month.August) // Additional special holiday
                 || (d == 23 && m == Month.October) // Chulalongkorn Day
+                ))
+            {
+                return false;
+            }
+
+            if ((y == 2026) && ((d == 2 && m == Month.January) // Additional special holiday
+                || (d == 3 && m == Month.March) // Makha Bucha Day
+                || (d == 1 && m == Month.June) // Substitution for Wisakha Bucha Day (Sunday 31st May 2026)
+                || (d == 29 && m == Month.July) // Asarnha Bucha Day
+                || (d == 16 && m == Month.October) // Additional special holiday in Bangkok (IMF and World Bank meetings)
+                ))
+            {
+                return false;
+            }
+
+            if ((y == 2027) && ((d == 22 && m == Month.February) // Substitution for Makha Bucha Day (Sunday 21st February 2027)
+                || (d == 20 && m == Month.May) // Wisakha Bucha Day
+                || (d == 19 && m == Month.July) // Substitution for Asarnha Bucha Day (Sunday 18th July 2027)
                 ))
             {
                 return false;

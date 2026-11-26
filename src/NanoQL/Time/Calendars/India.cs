@@ -45,7 +45,9 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// Note: The holidays Ramzan Id, Bakri Id and Id-E-Milad rely on estimates for 2024-2025.
+/// The stock exchange's 2024 and 2025 clearing holidays QuantLib 1.44 lacks, Id-E-Milad's moved days among them, are
+/// QuantLib's master's since 1.44 (#3022), which also drops 1.44's note that those years' Ramzan Id, Bakri Id and
+/// Id-E-Milad rest on estimates: a documented divergence.
 /// </para>
 /// <para>
 /// The year-by-year data end in 2026: after it, only the rules for fixed dates and weekends apply,
@@ -563,12 +565,17 @@ public sealed class India : Calendar
                     || (d == 17 && m == Month.June)
                     // Moharram
                     || (d == 17 && m == Month.July)
-                    // Eid-E-Milad (estimated Sunday 15th or Monday 16th)
+                    // Id-E-Milad (the public holiday was later moved to the
+                    // 18th, but the 16th remained a settlement holiday)
                     || (d == 16 && m == Month.September)
+                    // Id-E-Milad (moved)
+                    || (d == 18 && m == Month.September)
                     // Diwali-Laxmi Pujan
                     || (d == 1 && m == Month.November)
                     // Gurunank Jayanti
-                    || (d == 15 && m == Month.November))
+                    || (d == 15 && m == Month.November)
+                    // Maharashtra Assembly Elections
+                    || (d == 20 && m == Month.November))
                 {
                     return false;
                 }
@@ -582,14 +589,23 @@ public sealed class India : Calendar
                     || (d == 26 && m == Month.February)
                     // Holi
                     || (d == 14 && m == Month.March)
-                    // Ramzan Id (estimated Sunday 30th or Monday 31st)
+                    // Ramzan Id
                     || (d == 31 && m == Month.March)
+                    // Annual Bank Closing
+                    || (d == 1 && m == Month.April)
                     // Mahavir Jayanti
                     || (d == 10 && m == Month.April)
                     // Buddha Pournima
                     || (d == 12 && m == Month.May)
-                    // Id-E-Milad (estimated Thursday 4th or Friday 5th)
+                    // Ganesh Chaturthi
+                    || (d == 27 && m == Month.August)
+                    // Id-E-Milad
                     || (d == 5 && m == Month.September)
+                    // Id-E-Milad (public holiday moved, declared a trading and
+                    // settlement holiday in addition to the 5th)
+                    || (d == 8 && m == Month.September)
+                    // Diwali - Laxmi Pujan
+                    || (d == 21 && m == Month.October)
                     // Diwali - Balipratipada
                     || (d == 22 && m == Month.October)
                     // Gurunank Jayanti

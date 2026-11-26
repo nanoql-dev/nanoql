@@ -3,7 +3,9 @@
 """The India calendars, one case per market: the name, isWeekend for each weekday, and every holiday that falls on a
 weekday from 1 January 1901 to 30 December 2199, the whole range QuantLib's holidayList can walk (it steps past
 Date::maxDate() when its range ends on 31 December 2199, a documented divergence). The market is QuantLib's
-India::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/IndiaVectorTests.cs reads it."""
+India::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/IndiaVectorTests.cs reads it. The dates QuantLib's
+master changes since 1.44 (#3022), which nanoql takes ahead of the pin, are listed as the case's skip input and left
+out of the holidays, those where QuantLib 1.44 answers otherwise; the reader leaves them out of nanoql's list too."""
 import os
 import sys
 
@@ -21,13 +23,21 @@ WEEKDAYS = [ql.Sunday, ql.Monday, ql.Tuesday, ql.Wednesday, ql.Thursday, ql.Frid
 MARKETS = [("NSE", 0)]
 
 
+def skipped(market, c):
+    """The dates QuantLib's master adds (#3022): the stock exchange's 2024 and 2025 clearing holidays QuantLib 1.44's
+    data lack."""
+    days = [ql.Date(18, ql.September, 2024), ql.Date(20, ql.November, 2024), ql.Date(1, ql.April, 2025),
+            ql.Date(27, ql.August, 2025), ql.Date(8, ql.September, 2025), ql.Date(21, ql.October, 2025)]
+    return [d for d in days if c.isBusinessDay(d)]
+
+
 def cases():
     st = v.settings(ql.Date(15, ql.October, 2026))
     out = []
     for name, market in MARKETS:
         c = ql.India(market) if market is not None else ql.India()
         weekends = False
-        skip = []
+        skip = sorted(set(d.serialNumber() for d in skipped(market, c)))
         holidays = [d for d in c.holidayList(FROM, TO, weekends) if d.serialNumber() not in set(skip)]
         out.append({"name": "India" + ("." + name if name else ""),
                     "inputs": {"settings": st, "market": market, "from": v.enc(FROM), "to": v.enc(TO),

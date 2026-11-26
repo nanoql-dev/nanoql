@@ -10,8 +10,8 @@ namespace NanoQL.Tests.Divergences;
 /// Day falls on a Monday, the following Tuesday shall be observed as a public holiday" (<c>botswana.hpp</c>), and its
 /// code observes that Tuesday for January 2nd alone (<c>botswana.cpp</c>, <c>d == 3 &amp;&amp; w == Tuesday</c> in
 /// January): Tuesday December 27th after a Monday Boxing Day, and Tuesday October 2nd after a Monday October 1st, are
-/// business days in QuantLib in every such year from 1901 to 2199. nanoql observes them by the January branch's own
-/// expression; QuantLib's January 2nd branch is asserted beside them.
+/// business days in QuantLib 1.44 in every such year from 1901 to 2199. nanoql observes them, as QuantLib's master does
+/// since 1.44 (#2945); QuantLib's January 2nd branch is asserted beside them.
 /// </summary>
 public class BotswanaTuesdayProvisoTests
 {

@@ -73,6 +73,9 @@ namespace NanoQL.Time;
 /// <item><description>Thanksgiving Day, fourth Thursday in November</description></item>
 /// <item><description>Christmas, December 25th (moved to Monday if Sunday or Friday if Saturday)</description></item>
 /// </list>
+/// The government bond market's special closings include September 12th, 2001, the closure following the September
+/// 11 attacks, as QuantLib's master has it since 1.44 (#3034), and so does the SOFR fixing calendar, which derives from
+/// it; QuantLib 1.44 holds that day a business day: a documented divergence.
 /// </para>
 /// <para>
 /// Holidays for the North American Energy Reliability Council (data from http://www.nerc.com/~oc/offpeaks.html):
@@ -401,7 +404,10 @@ public sealed class UnitedStates : Calendar
                 // Hurricane Sandy
                 || (y == 2012 && m == Month.October && d == 30)
                 // President Reagan's funeral
-                || (y == 2004 && m == Month.June && d == 11))
+                || (y == 2004 && m == Month.June && d == 11)
+                // Closure following the September 11 attacks
+                // See https://home.treasury.gov/news/press-releases/po605
+                || (y == 2001 && m == Month.September && d == 12))
             {
                 return false;
             }

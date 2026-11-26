@@ -24,6 +24,7 @@ namespace NanoQL.Time;
 /// <item><description>Victory and Homeland Thanksgiving Day and the Day of Croatian Defenders August
 /// 5th</description></item>
 /// <item><description>Assumption of Mary, August 15th</description></item>
+/// <item><description>All Saints' Day, November 1st</description></item>
 /// <item><description>Remembrance Day for the Victims of the Vukovar and Skabrnja War Memorials, November
 /// 18th</description></item>
 /// <item><description>Christmas Eve, December 24th</description></item>
@@ -31,6 +32,10 @@ namespace NanoQL.Time;
 /// <item><description>St. Stephen, December 26th</description></item>
 /// <item><description>New Year's Eve, December 31st</description></item>
 /// </list>
+/// </para>
+/// <para>
+/// All Saints' Day, and the parliamentary election of April 17th, 2024, are holidays, as QuantLib's master has them
+/// since 1.44 (#3050); QuantLib 1.44 holds them business days: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Croatia : Calendar
@@ -111,6 +116,8 @@ public sealed class Croatia : Calendar
                 || (d == 5 && m == Month.August)
                 // Assumption of Mary
                 || (d == 15 && m == Month.August)
+                // All Saints' Day
+                || (d == 1 && m == Month.November)
                 // Remembrance Day for the Victims of the Vukovar and ï¿½kabrnja War Memorials
                 || (d == 18 && m == Month.November)
                 // Christmas Eve
@@ -120,7 +127,9 @@ public sealed class Croatia : Calendar
                 // St. Stephen
                 || (d == 26 && m == Month.December)
                 // New Year's Eve
-                || (d == 31 && m == Month.December))
+                || (d == 31 && m == Month.December)
+                // Parliamentary election
+                || (d == 17 && m == Month.April && y == 2024))
             {
                 return false;
             }

@@ -1184,12 +1184,22 @@ Facts:
 
 [`Divergences/BotswanaTuesdayProvisoTests.cs`](../tests/NanoQL.Tests/Divergences/BotswanaTuesdayProvisoTests.cs)
 
-Botswana's Tuesday proviso. QuantLib's header quotes the Public Holidays Act: "if 2nd January, 1st October or Boxing Day falls on a Monday, the following Tuesday shall be observed as a public holiday" (`botswana.hpp`), and its code observes that Tuesday for January 2nd alone (`botswana.cpp`, `d == 3 && w == Tuesday` in January): Tuesday December 27th after a Monday Boxing Day, and Tuesday October 2nd after a Monday October 1st, are business days in QuantLib in every such year from 1901 to 2199. nanoql observes them by the January branch's own expression; QuantLib's January 2nd branch is asserted beside them.
+Botswana's Tuesday proviso. QuantLib's header quotes the Public Holidays Act: "if 2nd January, 1st October or Boxing Day falls on a Monday, the following Tuesday shall be observed as a public holiday" (`botswana.hpp`), and its code observes that Tuesday for January 2nd alone (`botswana.cpp`, `d == 3 && w == Tuesday` in January): Tuesday December 27th after a Monday Boxing Day, and Tuesday October 2nd after a Monday October 1st, are business days in QuantLib 1.44 in every such year from 1901 to 2199. nanoql observes them, as QuantLib's master does since 1.44 (#2945); QuantLib's January 2nd branch is asserted beside them.
 
 Facts:
 
 - `TheTuesdayAfterAMondayBoxingDayIsAHoliday`
 - `TheTuesdayAfterAMondayFirstOfOctoberIsAHoliday`
+
+## BotswanaUpstreamHolidaysTests
+
+[`Divergences/BotswanaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/BotswanaUpstreamHolidaysTests.cs)
+
+Botswana's holidays under the Public Holidays Act. QuantLib 1.44 holds January 2nd a holiday only on a Monday, misses the Tuesday after Presidents' Day and the Tuesday provisos for October 1st and Boxing Day, and holds Tuesday October 3rd after a Sunday October 1st, as nanoql 2.3.1 did (`botswana.cpp:31-68`); QuantLib's master follows the Act (#2945, `e0247baf5`), with thirteen new test lines and May 15th, 2026, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheDaysFollowThePublicHolidaysAct`
 
 ## BsmHullWhiteMismatchedTimesTests
 
@@ -1779,6 +1789,17 @@ Facts:
 - `ASeriesStoppedUnconvergedAboveDfIsRefused`
 - `ASeriesStoppedUnconvergedInTheLargeDfWindowIsRefused`
 
+## ChinaUpstreamHolidaysTests
+
+[`Divergences/ChinaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/ChinaUpstreamHolidaysTests.cs)
+
+China's 2027 holidays and the interbank market's 2027 working weekends. QuantLib 1.44's year-by-year data end in 2026 (`china.cpp:74-203`, `:382`); QuantLib's master adds 2027's (#3047, `f1c3dc87e`), with the dates in both test cases' lists, which nanoql takes ahead of the pin, as a fix. The dates below are upstream's added lines; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheShanghaiStockExchangesHolidaysIn2027`
+- `TheInterbankMarketsWorkingWeekendsIn2027`
+
 ## ChoiCertainExerciseTests
 
 [`Divergences/ChoiCertainExerciseTests.cs`](../tests/NanoQL.Tests/Divergences/ChoiCertainExerciseTests.cs)
@@ -2216,6 +2237,16 @@ Facts:
 Facts:
 
 - `AFixedOptionletPaysOnTheIndexRatio`
+
+## CroatiaUpstreamHolidaysTests
+
+[`Divergences/CroatiaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/CroatiaUpstreamHolidaysTests.cs)
+
+Croatia's All Saints' Day, and the parliamentary election of April 17th, 2024. QuantLib 1.44 has neither (`croatia.cpp:30-69`); QuantLib's master adds both (#3050, `8b6e69b77`), with its test case's list widened to 2024 to 2027, which nanoql takes ahead of the pin, as a fix. The list below is upstream's; QuantLib 1.44's lacks April 17th, 2024, and November 1st in 2024 and 2027.
+
+Facts:
+
+- `TestCroatia`
 
 ## CrossCurrencySwapCompoundedSpreadFairSpreadTests
 
@@ -2701,6 +2732,16 @@ Facts:
 
 - `IsECBdateAnswersOnDatesFirstDay`
 - `AMonthsDateIsFoundFromDatesFirstDay`
+
+## ECBUpstreamDatesTests
+
+[`Divergences/ECBUpstreamDatesTests.cs`](../tests/NanoQL.Tests/Divergences/ECBUpstreamDatesTests.cs)
+
+The ECB's reserve maintenance dates of 2025 to 2028. QuantLib 1.44's known dates end on December 18th, 2024, and it refuses every later one (`ecb.cpp:147-155`); QuantLib's master adds the dates to December 13th, 2028 (#3032, `86b3d4b51`), with a new test case, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44 refuses each with "ECB dates after December 18th, 2024 are unknown".
+
+Facts:
+
+- `EcbDatesFrom2025`
 
 ## EnergyBasisSwapTests
 
@@ -4372,6 +4413,16 @@ Facts:
 - `AFallingMarketMeetsTheExactValue`
 - `AFlatMarketIsQuantLibsWithinDreznersAccuracy`
 
+## HongKongUpstreamHolidaysTests
+
+[`Divergences/HongKongUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/HongKongUpstreamHolidaysTests.cs)
+
+Hong Kong's 2027 holidays, December 27th when Christmas falls on a weekend, and three earlier years' corrections. QuantLib 1.44's year-by-year data end in 2026, list December 27th in 2011 and 2016 alone, hold May 10th, 2012 a holiday where Buddha's birthday fell on a Saturday, and miss three holidays moved to the next day not already one (`hongkong.cpp:63`, `:177-196`, `:258-270`, `:304`, `:333`, `:417`); QuantLib's master adds the rule, the 2027 data and the corrections (#3039, `1263cfae5`), with thirty-one new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheRuleThe2027DataAndTheCorrections`
+
 ## HouseholderOppositeTests
 
 [`Divergences/HouseholderOppositeTests.cs`](../tests/NanoQL.Tests/Divergences/HouseholderOppositeTests.cs)
@@ -4519,6 +4570,16 @@ An indexed cash flow with no base date. QuantLib's `baseFixing()` is `index_->fi
 Facts:
 
 - `TheBaseFixingIsRefused`
+
+## IndiaUpstreamHolidaysTests
+
+[`Divergences/IndiaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/IndiaUpstreamHolidaysTests.cs)
+
+India's 2024 and 2025 stock exchange clearing holidays. QuantLib 1.44's data for the two years lack six of them, Id-E-Milad's moved days among them (`india.cpp:418`, `:454`); QuantLib's master adds them (#3022, `679ef90ed`), with twenty-eight new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheClearingHolidaysOf2024And2025`
 
 ## InflationCouponPricerSettingTests
 
@@ -4741,6 +4802,17 @@ Facts:
 
 - `ASwaptionWithNoFixedCouponAfterItsExerciseIsPricedOnItsFloatingResets`
 - `WithNoCouponAfterItsExerciseTheSwaptionIsWorthNothing`
+
+## JapanUpstreamHolidaysTests
+
+[`Divergences/JapanUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/JapanUpstreamHolidaysTests.cs)
+
+Japan's equinoxes across a non-leap century and its Golden Week by year. QuantLib 1.44 adds the century years to its count of leap years where it should subtract them, which moves the equinoxes from 2100; holds May 4th a holiday in every year; and observes May 6th as a substitute on any Monday, Tuesday or Wednesday (`japan.cpp:46`, `:81-87`). QuantLib's master corrects the count, makes May 4th a holiday from 1986 (a Monday substitute from 1973) and the substitutes follow the holiday laws of 1973 and 2007 (#3033, `6fc278bcf`), with two new test cases, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TestJapanEquinoxes`
+- `TestJapanGoldenWeek`
 
 ## JumpDiffusionReferenceDateTests
 
@@ -5233,11 +5305,21 @@ Facts:
 
 - `ABuilderWithoutASwapIndexIsRefused`
 
+## MaltaUpstreamHolidaysTests
+
+[`Divergences/MaltaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/MaltaUpstreamHolidaysTests.cs)
+
+Malta's weekend, January 2nd and Sette Giugno. QuantLib 1.44 makes Friday and Saturday the weekend and has neither day (`malta.cpp:30-32`, `:34-79`); QuantLib's master takes Saturday and Sunday and adds both days (#3048, `8296bd2f1`), with its test case rewritten for 2024 to 2027, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's list holds every Friday and lacks January 2nd and June 7th.
+
+Facts:
+
+- `TestMalta`
+
 ## MaltaWeekendTests
 
 [`Divergences/MaltaWeekendTests.cs`](../tests/NanoQL.Tests/Divergences/MaltaWeekendTests.cs)
 
-Malta's weekend. QuantLib's header lists Saturdays and Sundays, as the Malta Stock Exchange's trading calendar it cites does, but its code overrides `WesternImpl`'s weekend with Friday and Saturday (`malta.cpp:30-32`), so every Friday is a holiday and every Sunday a business day; the code, the header and QuantLib's test came in one commit, the test listing what the code gives. nanoql keeps `WesternImpl`'s weekend with QuantLib's own rules, which answer as QuantLib's on Mondays to Thursdays and Saturdays. `testMalta`'s list on Fridays and Sundays (`test-suite/calendars.cpp:4142-4174`) moves here, QuantLib's recorded beside nanoql's.
+Malta's weekend. QuantLib's header lists Saturdays and Sundays, as the Malta Stock Exchange's trading calendar it cites does, but its code overrides `WesternImpl`'s weekend with Friday and Saturday (`malta.cpp:30-32`), so every Friday is a holiday and every Sunday a business day; the code, the header and QuantLib's test came in one commit, the test listing what the code gives. nanoql keeps `WesternImpl`'s weekend with QuantLib's own rules, which answer as QuantLib's on Mondays to Thursdays and Saturdays, as QuantLib's master does since 1.44 (#3048), which adds January 2nd and June 7th too. `testMalta`'s list on Fridays and Sundays (`test-suite/calendars.cpp:4142-4174`) moves here, QuantLib's recorded beside nanoql's.
 
 Facts:
 
@@ -6210,6 +6292,16 @@ Facts:
 
 - `AStrippedCurvesNodesAreItsDatesAndData`
 
+## PolandUpstreamHolidaysTests
+
+[`Divergences/PolandUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/PolandUpstreamHolidaysTests.cs)
+
+Poland's Christmas Eve, a public holiday since 2025. QuantLib 1.44's settlement calendar holds December 24th a business day (`poland.cpp:41-71`), where the exchange's closes it every year; QuantLib's master adds it from 2025 (#3035, `9401e93fd`), with ten new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `ChristmasEveIsASettlementHolidayFrom2025`
+
 ## PolarStudentTSamplerTests
 
 [`Divergences/PolarStudentTSamplerTests.cs`](../tests/NanoQL.Tests/Divergences/PolarStudentTSamplerTests.cs)
@@ -6755,12 +6847,22 @@ Facts:
 
 [`Divergences/SerbiaEasterTests.cs`](../tests/NanoQL.Tests/Divergences/SerbiaEasterTests.cs)
 
-Serbia's Easter. QuantLib's Belgrade calendar derives from `WesternImpl` (`serbia.hpp:50`), so its Good Friday and Easter Monday follow Western Easter, where the Belgrade Stock Exchange's calendar, which the header cites, closes on Orthodox Easter: May 3rd and 6th, 2024, April 10th and 13th, 2026. nanoql takes `OrthodoxImpl`'s Easter Monday, the one QuantLib's Romania, Russia, Ukraine and North Macedonia read, with the same weekend. `testSerbia`'s Easter dates (`test-suite/calendars.cpp:4275-4302`) move here, QuantLib's recorded beside nanoql's.
+Serbia's Easter. QuantLib's Belgrade calendar derives from `WesternImpl` (`serbia.hpp:50`), so its Good Friday and Easter Monday follow Western Easter, where the Belgrade Stock Exchange's calendar, which the header cites, closes on Orthodox Easter: May 3rd and 6th, 2024, April 10th and 13th, 2026. nanoql takes `OrthodoxImpl`'s Easter Monday, the one QuantLib's Romania, Russia, Ukraine and North Macedonia read, with the same weekend, as QuantLib's master does since 1.44 (#3051). `testSerbia`'s Easter dates (`test-suite/calendars.cpp:4275-4302`) move here, QuantLib's recorded beside nanoql's.
 
 Facts:
 
 - `GoodFridayAndEasterMondayFollowOrthodoxEaster`
 - `TestSerbiasEasterDates`
+
+## SerbiaUpstreamHolidaysTests
+
+[`Divergences/SerbiaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/SerbiaUpstreamHolidaysTests.cs)
+
+Serbia's Orthodox Easter, Labour Day's second day, and the working day after a holiday on a Sunday. QuantLib 1.44 takes Western Easter, lacks May 2nd, and moves Statehood Day to February 17th only when both its days fall on a weekend (`serbia.cpp:30-63`); QuantLib's master follows Orthodox Easter, adds May 2nd and moves each of four holidays from a Sunday (#3051, `8e321c4de`), with its test case rewritten for 2024 to 2027, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TestSerbia`
 
 ## SetSeasonalityColdStartTests
 
@@ -6903,6 +7005,16 @@ Facts:
 - `ABondLengthThatIsNotPositiveIsRefused`
 - `AFrequencyOfNoPeriodIsRefused`
 
+## SloveniaUpstreamHolidaysTests
+
+[`Divergences/SloveniaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/SloveniaUpstreamHolidaysTests.cs)
+
+Slovenia's Preseren Day, Day of Uprising Against Occupation and Remembrance Day, and the public holiday after the floods of August 14th, 2023. QuantLib 1.44 has none of them (`slovenia.cpp:30-64`); QuantLib's master adds them (#3049, `e3c43d39b`), with its test case's list widened to 2023 to 2027, which nanoql takes ahead of the pin, as a fix. The list below is upstream's; QuantLib 1.44's lacks February 8th, April 27th and November 1st in each year they fall on a weekday, and August 14th, 2023.
+
+Facts:
+
+- `TestSlovenia`
+
 ## SmallReversionTests
 
 [`Divergences/SmallReversionTests.cs`](../tests/NanoQL.Tests/Divergences/SmallReversionTests.cs)
@@ -7039,6 +7151,16 @@ South Korea's 2025 presidential election day. QuantLib 1.44 misses June 3rd, 202
 Facts:
 
 - `The2025ListsHoldTheElectionDay`
+
+## SouthKoreaUpstreamHolidaysTests
+
+[`Divergences/SouthKoreaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/SouthKoreaUpstreamHolidaysTests.cs)
+
+South Korea's 2026 holiday changes: Constitution Day again from 2026, Monday substitutes for it and for Labour Day, the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039. QuantLib 1.44 keeps Constitution Day to 2007 and has none of the rest (`southkorea.cpp:68`, `:74-75`, `:191`); QuantLib's master adds them (#3037, `a912259e3`), with the dates in both test cases' lists to 2050, which nanoql takes ahead of the pin, as a fix. The dates below are upstream's added lines, the same in both lists; QuantLib 1.44 holds each a business day.
+
+Facts:
+
+- `TheAddedDatesAreHolidays`
 
 ## SparseIluTests
 
@@ -7549,6 +7671,16 @@ Facts:
 - `AtAConstantOperatorQuantLibsSchemeIsKept`
 - `AtATimeDependentOperatorTheSchemeIsSecondOrder`
 
+## TaiwanUpstreamHolidaysTests
+
+[`Divergences/TaiwanUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/TaiwanUpstreamHolidaysTests.cs)
+
+Taiwan's moves to a Friday or a Monday since 2015, as rules, and Teachers' Day, Taiwan Retrocession Day and Constitution Day from 2025. QuantLib 1.44 lacks the three days and moves its holidays only where its year-by-year data list the adjusted day (`taiwan.cpp:36-502`); QuantLib's master writes the moves as rules in place of the data's adjusted days and adds the three days (#2920, `915bfffff`), with twenty-three new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheMovesAndTheThreeHolidaysFrom2025`
+
 ## TelescopicValueDatesTests
 
 [`Divergences/TelescopicValueDatesTests.cs`](../tests/NanoQL.Tests/Divergences/TelescopicValueDatesTests.cs)
@@ -7581,6 +7713,17 @@ The tenor swaption structure's swaps at the swap length in whole months (fixed).
 Facts:
 
 - `AnEighteenMonthSwapIsEighteenMonthsLong`
+
+## ThailandUpstreamHolidaysTests
+
+[`Divergences/ThailandUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/ThailandUpstreamHolidaysTests.cs)
+
+Thailand's 2026 and 2027 holidays and 2025's two additional special holidays. QuantLib 1.44's year-by-year data end in 2025 and lack the two (`thailand.cpp:299-307`); QuantLib's master adds them (#3038, `0e7a09f4d`), with two new test lines and a new test case, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TwoAdditionalSpecialHolidaysIn2025`
+- `TestThailandHolidays2026And2027`
 
 ## TimeSeriesFewerValuesTests
 
@@ -7859,6 +8002,16 @@ Facts:
 - `GallonsToTonnesTriangulatesThroughBarrels`
 - `TonnesToBarrelsIsQuantLibs`
 - `BarrelsToTonnesWithNoPathIsRefused`
+
+## UnitedStatesUpstreamHolidaysTests
+
+[`Divergences/UnitedStatesUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/UnitedStatesUpstreamHolidaysTests.cs)
+
+The US government bond market's closure of September 12th, 2001, after the September 11 attacks. QuantLib 1.44's special closings for the market hold three later days and not this one (`unitedstates.cpp:319-326`); QuantLib's master adds it (#3034, `6042ed01b`), with seven new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answer is recorded beside them.
+
+Facts:
+
+- `TheGovernmentBondMarketClosedOnSeptember12th2001`
 
 ## UpperBoundEngineTests
 

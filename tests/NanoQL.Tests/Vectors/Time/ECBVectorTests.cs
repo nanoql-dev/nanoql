@@ -7,9 +7,11 @@ using NanoQL.Time;
 namespace NanoQL.Tests.Vectors;
 
 /// <summary>
-/// The ECB vectors, <c>tests/vectors/time/ecb.json</c>, on QuantLib's known dates (<see cref="ECB.Default"/>): codes'
-/// validity, each known date's checks, code and next date, each month's date, codes' dates and next codes, and the next
-/// dates after a date.
+/// The ECB vectors, <c>tests/vectors/time/ecb.json</c>, on QuantLib 1.44's known dates: codes' validity, each known
+/// date's checks, code and next date, each month's date, codes' dates and next codes, and the next dates after a date.
+/// <see cref="ECB.Default"/> holds the dates of 2025 to 2028 too, which QuantLib's master adds (#3032) and
+/// <c>Divergences/ECBUpstreamDatesTests</c> checks, so the file is read on the value holding the known dates its
+/// <c>knownDates</c> case lists, and every output stays compared.
 /// </summary>
 [Trait("Oracle", "QuantLib")]
 public class ECBVectorTests
@@ -19,7 +21,14 @@ public class ECBVectorTests
     {
         var file = VectorFile.Load("time/ecb");
         var check = new VectorAssert(file);
+        var fileDates = new HashSet<Date>(file.Cases.Single(c => c.Name == "knownDates").DateInputs("dates"));
         ECB ecb = ECB.Default;
+        foreach (Date d in ECB.Default.KnownDates.Where(d => !fileDates.Contains(d)))
+        {
+            ecb = ecb.RemoveDate(d);
+        }
+
+        Assert.True(fileDates.SetEquals(ecb.KnownDates), "the file's known dates aren't ECB.Default's to 2024");
         foreach (VectorCase c in file.Cases)
         {
             EvaluationContext context = c.Context();

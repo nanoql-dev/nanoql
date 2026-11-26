@@ -17,16 +17,20 @@ namespace NanoQL.Time;
 /// <item><description>New Year, January 2nd</description></item>
 /// <item><description>Serbian Orthodox Christmas, January 7th</description></item>
 /// <item><description>Serbian Statehood Day, February 15 &amp; 16th</description></item>
-/// <item><description>Good Friday</description></item>
-/// <item><description>Easter Monday</description></item>
-/// <item><description>Labour Day, May 1st</description></item>
+/// <item><description>Orthodox Good Friday</description></item>
+/// <item><description>Orthodox Easter Monday</description></item>
+/// <item><description>Labour Day, May 1st and 2nd</description></item>
 /// <item><description>Armistice Day in World War I, Novemeber 11th</description></item>
+/// <item><description>the first working day after one of the days of New Year, Statehood Day, Labour Day or Armistice
+/// Day falling on a Sunday</description></item>
 /// <item><description>Trading system maintenance, statistics and data migration, December 31st</description></item>
 /// </list>
 /// </para>
 /// <para>
-/// Good Friday and Easter Monday follow Orthodox Easter, as the exchange's calendar has them; QuantLib 1.44 takes
-/// Western Easter's: a documented divergence.
+/// Good Friday and Easter Monday follow Orthodox Easter, as the exchange's calendar and QuantLib's master since 1.44
+/// (#3051) have them; QuantLib 1.44 takes Western Easter's: a documented divergence. Labour Day's second day and the
+/// working day after a holiday on a Sunday are QuantLib's master's (#3051) too, in place of 1.44's February 17th rule,
+/// which made it a holiday only when both days of Statehood Day fell on a weekend.
 /// </para>
 /// </remarks>
 public sealed class Serbia : Calendar
@@ -97,22 +101,24 @@ public sealed class Serbia : Calendar
                 // Serbian Statehood Day
                 || (d == 15 && m == Month.February)
                 || (d == 16 && m == Month.February)
-                // Serbian Statehood Day (observed)
-                // Serbia's Statehood Day (Sretenje) is officially observed on February 15 and February 16.
-                // However, since these dates fall on a Saturday and Sunday, the government designates Monday,
-                // February 17, as an additional non-working day. This practice ensures that citizens receive a weekday
-                // off when public holidays coincide with weekends.
-                || ((d == 17 && m == Month.February)
-                    && WesternImpl.IsWeekend(new Date(15, Month.February, y).Weekday)
-                    && WesternImpl.IsWeekend(new Date(16, Month.February, y).Weekday))
-                // Good Friday
+                // Orthodox Good Friday
                 || (dd == em - 3 && y >= 2016)
-                // Easter Monday
+                // Orthodox Easter Monday
                 || (dd == em)
                 // Labour Day
                 || (d == 1 && m == Month.May)
+                || (d == 2 && m == Month.May)
                 // Armistice Day in World War I
                 || (d == 11 && m == Month.November)
+                // When one of the days of New Year, Statehood Day, Labour Day or
+                // Armistice Day falls on a Sunday, the first following working
+                // day is a holiday (this does not apply to Christmas and Easter)
+                || (d == 3 && m == Month.January && (w == Weekday.Monday || w == Weekday.Tuesday))
+                || (d == 17 && m == Month.February && (w == Weekday.Monday || w == Weekday.Tuesday))
+                || (d == 3 && m == Month.May && (w == Weekday.Monday || w == Weekday.Tuesday))
+                // May 2nd on Easter Sunday: May 3rd is Easter Monday, so the moved holiday is May 4th
+                || (d == 4 && m == Month.May && dd == em + 1)
+                || (d == 12 && m == Month.November && w == Weekday.Monday)
                 // Trading system maintenance, statistics and data migration
                 || (d == 31 && m == Month.December))
             {

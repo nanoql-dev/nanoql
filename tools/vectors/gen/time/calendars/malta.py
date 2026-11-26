@@ -5,7 +5,9 @@ weekday from 1 January 1901 to 30 December 2199, the whole range QuantLib's holi
 Date::maxDate() when its range ends on 31 December 2199, a documented divergence). The dates a documented divergence
 changes are listed as the case's skip input and left out of the holidays; the reader leaves them out of nanoql's list
 too. isWeekend is read on the weekdays whose answer the divergence leaves alone, Fridays and Sundays left out. The
-market is QuantLib's Malta::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/MaltaVectorTests.cs reads it."""
+market is QuantLib's Malta::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/MaltaVectorTests.cs reads it.
+The dates QuantLib's master changes since 1.44 (#3048), which nanoql takes ahead of the pin, join the skip input,
+those where QuantLib 1.44 answers otherwise."""
 import os
 import sys
 
@@ -32,7 +34,9 @@ def skipped(market, c):
         if d.weekday() in (ql.Friday, ql.Sunday):
             out.append(d)
         d += 1
-    return out
+    # QuantLib's master's January 2nd and Sette Giugno, June 7th (#3048)
+    added = [ql.Date(d, m, y) for y in range(1901, 2200) for d, m in ((2, ql.January), (7, ql.June))]
+    return out + [d for d in added if c.isBusinessDay(d)]
 
 
 def cases():

@@ -13,7 +13,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
 // Upstream: test-suite/calendars.cpp @ v1.44
 // Ported to C# from QuantLib and modified by the nanoql Authors.
-// Moved: testSouthKoreanSettlement line 2146 (Divergences/SouthKoreaElection2025Tests.cs); testKoreaStockExchange line 2843 (Divergences/SouthKoreaElection2025Tests.cs); testMalta line 4173 (Divergences/MaltaWeekendTests.cs); testSerbia line 4301 (Divergences/SerbiaEasterTests.cs)
+// Moved: testSouthKoreanSettlement line 2146 (Divergences/SouthKoreaElection2025Tests.cs); testSouthKoreanSettlement line 2146 (Divergences/SouthKoreaUpstreamHolidaysTests.cs); testKoreaStockExchange line 2843 (Divergences/SouthKoreaElection2025Tests.cs); testKoreaStockExchange line 2843 (Divergences/SouthKoreaUpstreamHolidaysTests.cs); testHongKong line 2888 (Divergences/HongKongUpstreamHolidaysTests.cs); testMalta line 4173 (Divergences/MaltaWeekendTests.cs); testMalta line 4173 (Divergences/MaltaUpstreamHolidaysTests.cs); testSerbia line 4301 (Divergences/SerbiaEasterTests.cs); testSerbia line 4301 (Divergences/SerbiaUpstreamHolidaysTests.cs); testSlovenia line 4367 (Divergences/SloveniaUpstreamHolidaysTests.cs); testCroatia line 4401 (Divergences/CroatiaUpstreamHolidaysTests.cs)
 // Not ported: testIntradayAddHolidays (QL_HIGH_RESOLUTION_DATE, which the default build leaves out)
 
 using System.Collections.Immutable;
@@ -2119,8 +2119,10 @@ public class CalendarsTests
         Calendar c = new SouthKorea(SouthKoreaMarket.Settlement);
 
         // Moved: the check of line 2146 on 2025, whose list misses the presidential election day, June 3rd, moves to
-        // Divergences/SouthKoreaElection2025Tests.cs with upstream's line; the rest of the list stands.
-        static bool Kept(Date d) => d.Year != 2025;
+        // Divergences/SouthKoreaElection2025Tests.cs with upstream's line, and on the days QuantLib's master adds from
+        // 2026 (#3037), to Divergences/SouthKoreaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list
+        // stands.
+        static bool Kept(Date d) => d.Year != 2025 && !SouthKoreaFrom2026(d);
         CheckHolidays(
             c.HolidayList(new Date(1, January, 2004), new Date(31, December, 2050)).Where(Kept),
             expectedHol.Where(Kept));
@@ -2825,8 +2827,10 @@ public class CalendarsTests
         Calendar c = new SouthKorea(SouthKoreaMarket.KRX);
 
         // Moved: the check of line 2843 on 2025, whose list misses the presidential election day, June 3rd, moves to
-        // Divergences/SouthKoreaElection2025Tests.cs with upstream's line; the rest of the list stands.
-        static bool Kept(Date d) => d.Year != 2025;
+        // Divergences/SouthKoreaElection2025Tests.cs with upstream's line, and on the days QuantLib's master adds from
+        // 2026 (#3037), to Divergences/SouthKoreaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list
+        // stands.
+        static bool Kept(Date d) => d.Year != 2025 && !SouthKoreaFrom2026(d);
         CheckHolidays(
             c.HolidayList(new Date(1, January, 2004), new Date(31, December, 2050)).Where(Kept),
             expectedHol.Where(Kept));
@@ -2877,7 +2881,10 @@ public class CalendarsTests
             new(12, February, 2021), new(1, February, 2022), new(5, April, 2023),
             new(15, May, 2024), new(5, May, 2025)
         ];
-        foreach (Date date in historical)
+
+        // Moved: the check of line 2888 on May 10th, 2012, which QuantLib's master makes a business day (#3039), moves
+        // to Divergences/HongKongUpstreamHolidaysTests.cs with upstream's lines; the rest of the list stands.
+        foreach (Date date in historical.Where(d => d != new Date(10, May, 2012)))
             Assert.True(calendar.IsHoliday(date), $"{date}");
     }
 
@@ -4134,8 +4141,10 @@ public class CalendarsTests
         Calendar c = new Malta();
 
         // Moved: the check of line 4173 on Fridays and Sundays, whose weekend QuantLib's Friday-and-Saturday override
-        // swaps, moves to Divergences/MaltaWeekendTests.cs; the rest of the list stands.
-        static bool Kept(Date d) => d.Weekday is not (Weekday.Friday or Weekday.Sunday);
+        // swaps, moves to Divergences/MaltaWeekendTests.cs, and on January 2nd and June 7th, which QuantLib's master adds
+        // (#3048), to Divergences/MaltaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list stands.
+        static bool Kept(Date d) => d.Weekday is not (Weekday.Friday or Weekday.Sunday)
+            && !(d.DayOfMonth == 2 && d.Month == January) && !(d.DayOfMonth == 7 && d.Month == June);
         CheckHolidays(
             c.HolidayList(new Date(1, January, 2026), new Date(31, December, 2027)).Where(Kept),
             expectedHol.Where(Kept));
@@ -4276,13 +4285,19 @@ public class CalendarsTests
         Calendar c = new Serbia();
 
         // Moved: the check of line 4301 on the Western and the Orthodox Good Friday and Easter Monday, which follow
-        // Orthodox Easter in nanoql, moves to Divergences/SerbiaEasterTests.cs; the rest of the list stands.
+        // Orthodox Easter in nanoql, moves to Divergences/SerbiaEasterTests.cs, and on the days QuantLib's master adds
+        // (#3051), Labour Day's second day and the days after a holiday on a Sunday, to
+        // Divergences/SerbiaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list stands.
         Date[] easter =
         [
             new(3, April, 2026), new(6, April, 2026), new(10, April, 2026), new(13, April, 2026),
             new(26, March, 2027), new(29, March, 2027), new(30, April, 2027), new(3, May, 2027),
         ];
-        bool Kept(Date d) => !easter.Contains(d);
+        bool Kept(Date d) => !easter.Contains(d)
+            && !(d.Month == May && d.DayOfMonth >= 2 && d.DayOfMonth <= 4)
+            && !(d.Month == January && d.DayOfMonth == 3)
+            && !(d.Month == February && d.DayOfMonth == 17)
+            && !(d.Month == November && d.DayOfMonth == 12);
         CheckHolidays(
             c.HolidayList(new Date(1, January, 2026), new Date(31, December, 2027)).Where(Kept),
             expectedHol.Where(Kept));
@@ -4355,7 +4370,15 @@ public class CalendarsTests
         ];
 
         Calendar c = new Slovenia();
-        CheckHolidays(c.HolidayList(new Date(1, January, 2026), new Date(31, December, 2027)), expectedHol);
+
+        // Moved: the check of line 4367 on February 8th, April 27th and November 1st, which QuantLib's master adds
+        // (#3049), moves to Divergences/SloveniaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list
+        // stands.
+        static bool Kept(Date d) => !(d.DayOfMonth == 8 && d.Month == February)
+            && !(d.DayOfMonth == 27 && d.Month == April) && !(d.DayOfMonth == 1 && d.Month == November);
+        CheckHolidays(
+            c.HolidayList(new Date(1, January, 2026), new Date(31, December, 2027)).Where(Kept),
+            expectedHol.Where(Kept));
     }
 
     [Fact]
@@ -4391,7 +4414,13 @@ public class CalendarsTests
         ];
 
         Calendar c = new Croatia();
-        CheckHolidays(c.HolidayList(new Date(1, January, 2026), new Date(31, December, 2027)), expectedHol);
+
+        // Moved: the check of line 4401 on November 1st, All Saints' Day, which QuantLib's master adds (#3050), moves to
+        // Divergences/CroatiaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list stands.
+        static bool Kept(Date d) => !(d.DayOfMonth == 1 && d.Month == November);
+        CheckHolidays(
+            c.HolidayList(new Date(1, January, 2026), new Date(31, December, 2027)).Where(Kept),
+            expectedHol.Where(Kept));
     }
 
     [Fact]
@@ -4790,6 +4819,16 @@ public class CalendarsTests
     }
 
     // QuantLib's checkHolidays: the calculated and expected holidays compared as sets, in both directions.
+    // The days QuantLib's master adds to both South Korean markets from 2026 (#3037): Constitution Day, its Monday
+    // substitutes and Labour Day's, the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039.
+    private static bool SouthKoreaFrom2026(Date d) =>
+        (d.Year >= 2026
+            && ((d.Month == July && (d.DayOfMonth == 17
+                    || (d.Weekday == Weekday.Monday && (d.DayOfMonth == 18 || d.DayOfMonth == 19))))
+                || (d.Month == May && d.Weekday == Weekday.Monday && (d.DayOfMonth == 2 || d.DayOfMonth == 3))))
+        || d == new Date(3, June, 2026)
+        || d == new Date(3, May, 2039);
+
     private static void CheckHolidays(IEnumerable<Date> calculated, IEnumerable<Date> expected)
     {
         var calc = new SortedSet<Date>(calculated);

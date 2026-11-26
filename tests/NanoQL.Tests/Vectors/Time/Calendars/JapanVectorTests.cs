@@ -21,9 +21,13 @@ public class JapanVectorTests
         foreach (VectorCase c in file.Cases)
         {
             Calendar calendar = new Japan();
+            var skip = new HashSet<int>(c.Ints("skip"));
             check.Output(c, "name", calendar.Name);
             check.Output(c, "isWeekend", c.Ints("weekdays").Select(w => calendar.IsWeekend((Weekday)w)).ToArray());
-            check.Output(c, "holidays", calendar.HolidayList(c.DateInput("from"), c.DateInput("to")));
+            check.Output(
+                c,
+                "holidays",
+                calendar.HolidayList(c.DateInput("from"), c.DateInput("to")).Where(d => !skip.Contains(d.SerialNumber)));
         }
 
         check.Complete();

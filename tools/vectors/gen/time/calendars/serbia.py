@@ -5,7 +5,8 @@ weekday from 1 January 1901 to 30 December 2199, the whole range QuantLib's holi
 Date::maxDate() when its range ends on 31 December 2199, a documented divergence). The dates a documented divergence
 changes are listed as the case's skip input and left out of the holidays; the reader leaves them out of nanoql's list
 too. The market is QuantLib's Serbia::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/SerbiaVectorTests.cs
-reads it."""
+reads it. The dates QuantLib's master changes since 1.44 (#3051), which nanoql takes ahead of the pin, join the skip
+input, those where QuantLib 1.44 answers otherwise."""
 import os
 import sys
 
@@ -54,7 +55,19 @@ def skipped(market, c):
     for y in range(1901, 2200):
         for easter in (easter_sunday(y), orthodox_easter_sunday(y)):
             out += [easter - 2, easter + 1]
-    return out
+    # QuantLib's master's Labour Day's second day, and the first working day after New Year, Statehood Day, Labour Day
+    # or Armistice Day on a Sunday (#3051)
+    added = []
+    for y in range(1901, 2200):
+        added.append(ql.Date(2, ql.May, y))
+        for d, m in ((3, ql.January), (17, ql.February), (3, ql.May)):
+            if ql.Date(d, m, y).weekday() in (ql.Monday, ql.Tuesday):
+                added.append(ql.Date(d, m, y))
+        if ql.Date(12, ql.November, y).weekday() == ql.Monday:
+            added.append(ql.Date(12, ql.November, y))
+        if ql.Date(4, ql.May, y) == orthodox_easter_sunday(y) + 2:
+            added.append(ql.Date(4, ql.May, y))
+    return out + [d for d in added if c.isBusinessDay(d)]
 
 
 def cases():

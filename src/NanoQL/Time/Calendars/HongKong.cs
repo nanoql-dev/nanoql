@@ -22,10 +22,11 @@ namespace NanoQL.Time;
 /// <item><description>National Day, October 1st (possibly moved to Monday)</description></item>
 /// <item><description>Christmas, December 25th</description></item>
 /// <item><description>Boxing Day, December 26th</description></item>
+/// <item><description>December 27th, if Christmas falls on a Saturday or Sunday</description></item>
 /// </list>
 /// </para>
 /// <para>
-/// Other holidays for which no rule is given (data available for 2004-2026 only:)
+/// Other holidays for which no rule is given (data available for 2004-2027 only:)
 /// <list type="bullet">
 /// <item><description>Lunar New Year</description></item>
 /// <item><description>Chinese New Year</description></item>
@@ -40,8 +41,10 @@ namespace NanoQL.Time;
 /// Data from http://www.hkex.com.hk
 /// </para>
 /// <para>
-/// The year-by-year data end in 2026: after it, only the rules for fixed dates and weekends apply,
-/// as in QuantLib.
+/// The year-by-year data end in 2027: after it, only the rules for fixed dates and weekends apply, as in
+/// QuantLib. December 27th by rule, every year, the 2027 data, and the corrections to 2012's, 2019's and 2021's
+/// holidays are QuantLib's master's since 1.44 (#3039), where QuantLib 1.44's data end in 2026, list December 27th
+/// in two years alone and hold the corrected days as they were: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class HongKong : Calendar
@@ -120,6 +123,8 @@ public sealed class HongKong : Calendar
                 || (d == 25 && m == Month.December)
                 // Boxing Day
                 || (d == 26 && m == Month.December)
+                // December 27th, when Christmas falls on a weekend
+                || (d == 27 && (w == Weekday.Monday || w == Weekday.Tuesday) && m == Month.December)
                 )
             {
                 return false;
@@ -269,9 +274,7 @@ public sealed class HongKong : Calendar
                     // Mid-autumn festival
                     || (d == 13 && m == Month.September)
                     // Chung Yeung festival
-                    || (d == 5 && m == Month.October)
-                    // Second day after Christmas
-                    || (d == 27 && m == Month.December))
+                    || (d == 5 && m == Month.October))
                 {
                     return false;
                 }
@@ -283,10 +286,8 @@ public sealed class HongKong : Calendar
                     (d >= 23 && d <= 25 && m == Month.January)
                     // Ching Ming Festival
                     || (d == 4 && m == Month.April)
-                    // Buddha's birthday
-                    || (d == 10 && m == Month.May)
-                    // Mid-autumn festival
-                    || (d == 1 && m == Month.October)
+                    // Mid-autumn festival (moved, since the day following it is National Day)
+                    || (d == 2 && m == Month.October)
                     // Chung Yeung festival
                     || (d == 23 && m == Month.October))
                 {
@@ -363,9 +364,7 @@ public sealed class HongKong : Calendar
                     // Mid-autumn festival
                     || (d == 16 && m == Month.September)
                     // Chung Yeung festival
-                    || (d == 10 && m == Month.October)
-                    // Second day after Christmas
-                    || (d == 27 && m == Month.December))
+                    || (d == 10 && m == Month.October))
                 {
                     return false;
                 }
@@ -413,6 +412,8 @@ public sealed class HongKong : Calendar
                     ((d >= 5 && d <= 7) && m == Month.February)
                     // Ching Ming Festival
                     || (d == 5 && m == Month.April)
+                    // Buddha's birthday
+                    || (d == 13 && m == Month.May)
                     // Tuen Ng festival
                     || (d == 7 && m == Month.June)
                     // Chung Yeung festival
@@ -449,6 +450,8 @@ public sealed class HongKong : Calendar
                     ((d == 12 || d == 15) && m == Month.February)
                     // Ching Ming Festival
                     || (d == 5 && m == Month.April)
+                    // The day following Easter Monday
+                    || (d == 6 && m == Month.April)
                     // Buddha's birthday
                     || (d == 19 && m == Month.May)
                     // Tuen Ng festival
@@ -555,6 +558,26 @@ public sealed class HongKong : Calendar
                     || (d == 19 && m == Month.June)
                     // Chung Yeung festival
                     || (d == 19 && m == Month.October))
+                {
+                    return false;
+                }
+            }
+
+            // data from https://www.gov.hk/en/about/abouthk/holiday/2027.htm
+            if (y == 2027)
+            {
+                if (// Lunar New Year
+                    ((d == 8 || d == 9) && m == Month.February)
+                    // Ching Ming Festival
+                    || (d == 5 && m == Month.April)
+                    // Buddha's birthday
+                    || (d == 13 && m == Month.May)
+                    // Tuen Ng festival
+                    || (d == 9 && m == Month.June)
+                    // Mid-autumn festival
+                    || (d == 16 && m == Month.September)
+                    // Chung Yeung festival
+                    || (d == 8 && m == Month.October))
                 {
                     return false;
                 }

@@ -16,12 +16,14 @@ namespace NanoQL.Time;
 /// <item><description>Saturdays</description></item>
 /// <item><description>Sundays</description></item>
 /// <item><description>New Year's Day, January 1st</description></item>
+/// <item><description>January 2nd (exchange holiday)</description></item>
 /// <item><description>St. Paul's Shipwreck, February 10th</description></item>
 /// <item><description>St. Joseph's Day, March 19th</description></item>
 /// <item><description>Freedom Day, March 31st</description></item>
 /// <item><description>Good Friday, variable date</description></item>
 /// <item><description>Easter Monday (variable date)</description></item>
 /// <item><description>Labour Day, May 1st</description></item>
+/// <item><description>Sette Giugno, June 7th</description></item>
 /// <item><description>Feast of Saints Peter and Paul (Imnarja), June 29th</description></item>
 /// <item><description>Assumption of Mary, August 15th</description></item>
 /// <item><description>Feast of Our Lady of Victories (Nativity of Mary), September 8th</description></item>
@@ -43,9 +45,10 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// The weekend is Saturday and Sunday, as the list above and the exchange's calendar have it; QuantLib 1.44's code
-/// takes Friday and Saturday, so every Friday is a holiday and every Sunday a business day there: a documented
-/// divergence.
+/// The weekend is Saturday and Sunday, as the list above, the exchange's calendar and QuantLib's master since 1.44
+/// (#3048) have it; QuantLib 1.44's code takes Friday and Saturday, so every Friday is a holiday and every Sunday a
+/// business day there: a documented divergence. January 2nd and Sette Giugno are holidays, as QuantLib's master has
+/// them (#3048), where QuantLib 1.44 holds them business days.
 /// </para>
 /// </remarks>
 public sealed class Malta : Calendar
@@ -111,6 +114,8 @@ public sealed class Malta : Calendar
             if (IsWeekend(w)
                 // New Year's Day
                 || (d == 1 && m == Month.January)
+                // January 2nd (exchange holiday)
+                || (d == 2 && m == Month.January)
                 // St. Paul's Shipwreck
                 || (d == 10 && m == Month.February)
                 // St. Joseph's Day
@@ -123,6 +128,8 @@ public sealed class Malta : Calendar
                 || (date.DayOfYear == em)
                 // Labour Day
                 || (d == 1 && m == Month.May)
+                // Sette Giugno
+                || (d == 7 && m == Month.June)
                 // Imnarja (Feast of Saints Peter & Paul)
                 || (d == 29 && m == Month.June)
                 // Assumption of Mary

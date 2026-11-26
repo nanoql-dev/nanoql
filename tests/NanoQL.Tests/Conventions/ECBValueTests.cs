@@ -20,19 +20,19 @@ public class ECBValueTests
     {
         ECB ecb = ECB.Default;
         Date first = ecb.KnownDates.Min;
-        Date extra = new(14, Month.January, 2026);
+        Date extra = new(10, Month.January, 2029);
 
         ECB removed = ecb.RemoveDate(first);
         ECB added = ecb.AddDate(extra);
 
         Assert.True(ecb.IsECBdate(first));
-        Assert.Equal(200, ecb.KnownDates.Count);
+        Assert.Equal(232, ecb.KnownDates.Count);
         Assert.False(removed.IsECBdate(first));
-        Assert.Equal(199, removed.KnownDates.Count);
-        Assert.Equal(201, added.KnownDates.Count);
+        Assert.Equal(231, removed.KnownDates.Count);
+        Assert.Equal(233, added.KnownDates.Count);
         Assert.True(added.IsECBdate(extra));
-        Assert.Equal(extra, added.NextDate(Context, new Date(18, Month.December, 2024)));
-        Assert.Throws<NanoQLException>(() => ecb.NextDate(Context, new Date(18, Month.December, 2024)));
+        Assert.Equal(extra, added.NextDate(Context, new Date(13, Month.December, 2028)));
+        Assert.Throws<NanoQLException>(() => ecb.NextDate(Context, new Date(13, Month.December, 2028)));
         Assert.Same(ECB.Default, ecb);
     }
 

@@ -23,7 +23,7 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// Other holidays for which no rule is given (data available for 2004-2026 only):
+/// Other holidays for which no rule is given (data available for 2004-2027 only):
 /// <list type="bullet">
 /// <item><description>Chinese New Year</description></item>
 /// <item><description>Ching Ming Festival</description></item>
@@ -36,8 +36,9 @@ namespace NanoQL.Time;
 /// SSE data from http://www.sse.com.cn/ IB data from http://www.chinamoney.com.cn/
 /// </para>
 /// <para>
-/// The year-by-year data end in 2026: after it, only the rules for fixed dates and weekends apply,
-/// as in QuantLib.
+/// The year-by-year data end in 2027: after it, only the rules for fixed dates and weekends apply, as in
+/// QuantLib. The 2027 data, the stock exchange's holidays and the interbank market's working weekends, are
+/// QuantLib's master's since 1.44 (#3047), where QuantLib 1.44's end in 2026: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class China : Calendar
@@ -152,6 +153,7 @@ public sealed class China : Calendar
                 || (y == 2024 && (d == 9 || (d >= 12 && d <= 16)) && m == Month.February)
                 || (y == 2025 && ((d >= 28 && d <= 31 && m == Month.January) || (d >= 3 && d <= 4 && m == Month.February)))
                 || (y == 2026 && ((d >= 16 && d <= 20) || d == 23) && m == Month.February)
+                || (y == 2027 && (d == 5 || (d >= 8 && d <= 12)) && m == Month.February)
                 // Ching Ming Festival
                 || (y <= 2008 && d == 4 && m == Month.April)
                 || (y == 2009 && d == 6 && m == Month.April)
@@ -172,6 +174,7 @@ public sealed class China : Calendar
                 || (y == 2024 && d >= 4 && d <= 5 && m == Month.April)
                 || (y == 2025 && d == 4 && m == Month.April)
                 || (y == 2026 && d == 6 && m == Month.April)
+                || (y == 2027 && d == 5 && m == Month.April)
                 // Labor Day
                 || (y <= 2007 && d >= 1 && d <= 7 && m == Month.May)
                 || (y == 2008 && d >= 1 && d <= 2 && m == Month.May)
@@ -195,6 +198,7 @@ public sealed class China : Calendar
                 || (y == 2024 && d >= 1 && d <= 3 && m == Month.May)
                 || (y == 2025 && (d == 1 || d == 2 || d == 5) && m == Month.May)
                 || (y == 2026 && (d == 1 || d == 4 || d == 5) && m == Month.May)
+                || (y == 2027 && d >= 3 && d <= 5 && m == Month.May)
                 // Tuen Ng Festival
                 || (y <= 2008 && d == 9 && m == Month.June)
                 || (y == 2009 && (d == 28 || d == 29) && m == Month.May)
@@ -215,6 +219,7 @@ public sealed class China : Calendar
                 || (y == 2024 && d == 10 && m == Month.June)
                 || (y == 2025 && d == 2 && m == Month.June)
                 || (y == 2026 && d == 19 && m == Month.June)
+                || (y == 2027 && d == 9 && m == Month.June)
                 // Mid-Autumn Festival
                 || (y <= 2008 && d == 15 && m == Month.September)
                 || (y == 2010 && d >= 22 && d <= 24 && m == Month.September)
@@ -231,6 +236,7 @@ public sealed class China : Calendar
                 || (y == 2023 && d == 29 && m == Month.September)
                 || (y == 2024 && d >= 16 && d <= 17 && m == Month.September)
                 || (y == 2026 && d == 25 && m == Month.September)
+                || (y == 2027 && d == 15 && m == Month.September)
                 // National Day
                 || (y <= 2007 && d >= 1 && d <= 7 && m == Month.October)
                 || (y == 2008 && ((d >= 29 && m == Month.September) ||
@@ -254,6 +260,7 @@ public sealed class China : Calendar
                 || (y == 2024 && ((d >= 1 && d <= 4) || d == 7) && m == Month.October)
                 || (y == 2025 && ((d >= 1 && d <= 3) || (d >= 6 && d <= 8)) && m == Month.October)
                 || (y == 2026 && ((d >= 1 && d <= 2) || (d >= 5 && d <= 7)) && m == Month.October)
+                || (y == 2027 && (d == 1 || (d >= 4 && d <= 7)) && m == Month.October)
                 // 70th anniversary of the victory of anti-Japaneses war
                 || (y == 2015 && d >= 3 && d <= 4 && m == Month.September)
                 )
@@ -457,6 +464,13 @@ public sealed class China : Calendar
         new(9, Month.May, 2026),
         new(20, Month.Sep, 2026),
         new(10, Month.Oct, 2026),
+
+        // 2027
+        new(31, Month.Jan, 2027),
+        new(14, Month.Feb, 2027),
+        new(8, Month.May, 2027),
+        new(26, Month.Sep, 2027),
+        new(9, Month.Oct, 2027),
         ];
 
         private static readonly SseImpl Sse = new();

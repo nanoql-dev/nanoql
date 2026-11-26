@@ -22,9 +22,14 @@ namespace NanoQL.Time;
 /// <item><description>Assumption of the Blessed Virgin Mary, August 15th</description></item>
 /// <item><description>All Saints Day, November 1st</description></item>
 /// <item><description>Independence Day, November 11th</description></item>
+/// <item><description>Christmas Eve, December 24th (since 2025)</description></item>
 /// <item><description>Christmas, December 25th</description></item>
 /// <item><description>2nd Day of Christmas, December 26th</description></item>
 /// </list>
+/// </para>
+/// <para>
+/// Christmas Eve is a holiday from 2025, as QuantLib's master has it since 1.44 (#3035); QuantLib 1.44 holds it a
+/// business day: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Poland : Calendar
@@ -106,6 +111,8 @@ public sealed class Poland : Calendar
                 || (d == 1 && m == Month.November)
                 // Independence Day
                 || (d == 11 && m == Month.November)
+                // Christmas Eve (since 2025)
+                || (d == 24 && m == Month.December && y >= 2025)
                 // Christmas
                 || (d == 25 && m == Month.December)
                 // 2nd Day of Christmas

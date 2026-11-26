@@ -14,7 +14,7 @@ namespace NanoQL.Time;
 /// <summary>European Central Bank reserve maintenance dates.</summary>
 /// <remarks>
 /// <para>
-/// The known dates are a value: <see cref="Default"/> holds QuantLib's, from January 2005 to December 2024, and
+/// The known dates are a value: <see cref="Default"/> holds QuantLib's, from January 2005 to December 2028, and
 /// <see cref="AddDate"/> and <see cref="RemoveDate"/> return a new value, so two calculations can use different sets
 /// and neither changes the other's. In QuantLib they are one static set that <c>addDate</c> and <c>removeDate</c>
 /// change for the whole process. Two values are equal when their known dates are.
@@ -31,6 +31,10 @@ namespace NanoQL.Time;
 /// QuantLib's answers everywhere else; a documented divergence.
 /// </para>
 /// <para>
+/// The dates of 2025 to 2028 are QuantLib's master's since 1.44 (#3032); QuantLib 1.44's end in December 2024 and
+/// refuse every later one: a documented divergence.
+/// </para>
+/// <para>
 /// A method of this class is named <c>Date</c>, which hides the type inside it, so the class writes the type
 /// <c>NanoQL.Time.Date</c>.
 /// </para>
@@ -41,8 +45,7 @@ public sealed class ECB : IEquatable<ECB>
         ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
     // Start of maintenance period
-    // source:
-    // https://web.archive.org/web/20230610050642/https://www.ecb.europa.eu/press/calendars/reserve/html/index.en.html
+    // source: https://www.ecb.europa.eu/press/calendars/reserve/html/index.en.html
     private static readonly int[] KnownDateSerials =
     [
         // 2005
@@ -124,6 +127,22 @@ public sealed class ECB : IEquatable<ECB>
         // 2024
         45322, 45364, 45399, 45455, 45497, 45553,
         45588, 45644,
+
+        // 2025
+        45693, 45728, 45770, 45819, 45868, 45917,
+        45966, 46014,
+
+        // 2026
+        46064, 46106, 46148, 46190, 46232, 46281,
+        46330, 46379,
+
+        // 2027
+        46428, 46470, 46513, 46554, 46596, 46645,
+        46694, 46743,
+
+        // 2028
+        46792, 46841, 46883, 46918, 46960, 47009,
+        47044, 47100,
     ];
 
     private readonly ImmutableSortedSet<NanoQL.Time.Date> knownDates;
@@ -141,7 +160,7 @@ public sealed class ECB : IEquatable<ECB>
         hash = h.ToHashCode();
     }
 
-    /// <summary>Gets QuantLib's known dates, from January 2005 to December 2024.</summary>
+    /// <summary>Gets QuantLib's known dates, from January 2005 to December 2028.</summary>
     public static ECB Default { get; } =
         new(KnownDateSerials.Select(s => new NanoQL.Time.Date(s)).ToImmutableSortedSet());
 

@@ -42,6 +42,12 @@ namespace NanoQL.Time;
 /// Holidays falling on a Sunday are observed on the Monday following except for the bank holidays associated with the
 /// new year.
 /// </para>
+/// <para>
+/// The equinoxes' count of leap years, May 4th and May 6th follow QuantLib's master since 1.44 (#3033). QuantLib 1.44
+/// adds the century years to the count where it should subtract them, which moves the equinoxes from 2100; holds May
+/// 4th a holiday in every year, where it became one in 1986 (a Monday substitute from 1973); and observes May 6th as a
+/// Monday substitute before 1973 and a Tuesday or Wednesday one before 2007: a documented divergence.
+/// </para>
 /// </remarks>
 public sealed class Japan : Calendar
 {
@@ -70,7 +76,7 @@ public sealed class Japan : Calendar
         const double exactAutumnalEquinoxTime = 23.09;
         const double diffPerYear = 0.242194;
         double movingAmount = (y - 2000) * diffPerYear;
-        int numberOfLeapYears = ((y - 2000) / 4) + ((y - 2000) / 100) - ((y - 2000) / 400);
+        int numberOfLeapYears = ((y - 2000) / 4) - ((y - 2000) / 100) + ((y - 2000) / 400);
 
         // vernal equinox day; QuantLib's Day(...) truncates towards zero, as the cast does
         int ve = (int)(exactVernalEquinoxTime + movingAmount - numberOfLeapYears);
@@ -106,13 +112,16 @@ public sealed class Japan : Calendar
             || ((d == 29 || (d == 30 && w == Weekday.Monday)) && m == Month.April)
             // Constitution Memorial Day
             || (d == 3 && m == Month.May)
-            // Holiday for a Nation
-            || (d == 4 && m == Month.May)
+            // Holiday between two national holidays since 1986 (first weekday in 1988),
+            // Greenery Day since 2007, or a Monday substitute since 1973
+            || (d == 4 && m == Month.May && (y >= 1986 || (w == Weekday.Monday && y >= 1973)))
             // Children's Day
             || (d == 5 && m == Month.May)
-            // any of the three above observed later if on Saturday or Sunday
+            // Substitute for a Sunday holiday: May 5th since 1973,
+            // or May 3rd/4th since 2007, skipping intervening national holidays
             || (d == 6 && m == Month.May
-                && (w == Weekday.Monday || w == Weekday.Tuesday || w == Weekday.Wednesday))
+                && ((w == Weekday.Monday && y >= 1973)
+                    || ((w == Weekday.Tuesday || w == Weekday.Wednesday) && y >= 2007)))
             // Marine Day (3rd Monday in July),
             // was July 20th until 2003, not a holiday before 1996,
             // July 23rd in 2020 due to Olympics games

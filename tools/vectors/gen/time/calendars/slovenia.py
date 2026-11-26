@@ -3,7 +3,10 @@
 """The Slovenia calendars, one case per market: the name, isWeekend for each weekday, and every holiday that falls on a
 weekday from 1 January 1901 to 30 December 2199, the whole range QuantLib's holidayList can walk (it steps past
 Date::maxDate() when its range ends on 31 December 2199, a documented divergence). The market is QuantLib's
-Slovenia::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/SloveniaVectorTests.cs reads it."""
+Slovenia::Market integer. tests/NanoQL.Tests/Vectors/Time/Calendars/SloveniaVectorTests.cs reads it. The dates
+QuantLib's master changes since 1.44 (#3049), which nanoql takes ahead of the pin, are listed as the case's skip
+input and left out of the holidays, those where QuantLib 1.44 answers otherwise; the reader leaves them out of
+nanoql's list too."""
 import os
 import sys
 
@@ -21,6 +24,16 @@ WEEKDAYS = [ql.Sunday, ql.Monday, ql.Tuesday, ql.Wednesday, ql.Thursday, ql.Frid
 MARKETS = [("LSE", 0)]
 
 
+def skipped(market, c):
+    """The dates QuantLib's master adds (#3049): Preseren Day, February 8th, the Day of Uprising Against Occupation,
+    April 27th, and Remembrance Day, November 1st, every year, and the public holiday after the floods, August 14th,
+    2023."""
+    days = [ql.Date(d, m, y) for y in range(1901, 2200)
+            for d, m in ((8, ql.February), (27, ql.April), (1, ql.November))]
+    days.append(ql.Date(14, ql.August, 2023))
+    return [d for d in days if c.isBusinessDay(d)]
+
+
 def cases():
     st = v.settings(ql.Date(15, ql.October, 2026))
     out = []
@@ -28,7 +41,7 @@ def cases():
         c = ql.Slovenia(market) if market is not None else ql.Slovenia()
         start = FROM
         weekends = False
-        skip = []
+        skip = sorted(set(d.serialNumber() for d in skipped(market, c)))
         holidays = [d for d in c.holidayList(start, TO, weekends) if d.serialNumber() not in set(skip)]
         out.append({"name": "Slovenia" + ("." + name if name else ""),
                     "inputs": {"settings": st, "market": market, "from": v.enc(start), "to": v.enc(TO),

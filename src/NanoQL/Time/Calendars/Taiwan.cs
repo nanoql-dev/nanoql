@@ -16,10 +16,15 @@ namespace NanoQL.Time;
 /// <list type="bullet">
 /// <item><description>Saturdays</description></item>
 /// <item><description>Sundays</description></item>
-/// <item><description>New Year's Day, January 1st</description></item>
-/// <item><description>Peace Memorial Day, February 28</description></item>
-/// <item><description>Labor Day, May 1st</description></item>
-/// <item><description>Double Tenth National Day, October 10th</description></item>
+/// <item><description>New Year's Day, January 1st (possibly moved to Friday or Monday since 2015)</description></item>
+/// <item><description>Peace Memorial Day, February 28 (possibly moved to Friday or Monday since 2015)</description></item>
+/// <item><description>Labor Day, May 1st (possibly moved to Friday or Monday since 2015)</description></item>
+/// <item><description>Teachers' Day, September 28th (since 2025, possibly moved to Friday or Monday)</description></item>
+/// <item><description>Double Tenth National Day, October 10th (possibly moved to Friday or Monday since
+/// 2015)</description></item>
+/// <item><description>Taiwan Retrocession Day, October 25th (since 2025, possibly moved to Friday or
+/// Monday)</description></item>
+/// <item><description>Constitution Day, December 25th (since 2025, possibly moved to Friday or Monday)</description></item>
 /// </list>
 /// </para>
 /// <para>
@@ -30,6 +35,12 @@ namespace NanoQL.Time;
 /// <item><description>Dragon Boat Festival</description></item>
 /// <item><description>Moon Festival</description></item>
 /// </list>
+/// </para>
+/// <para>
+/// The moves to a Friday or a Monday since 2015, as rules in place of the year-by-year data's adjusted days, and
+/// Teachers' Day, Taiwan Retrocession Day and Constitution Day from 2025 are QuantLib's master's since 1.44 (#2920);
+/// QuantLib 1.44 holds the three days business days, and moves its holidays only where its yearly data list the
+/// adjusted day: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Taiwan : Calendar
@@ -92,14 +103,28 @@ public sealed class Taiwan : Calendar
             int y = date.Year;
 
             if (IsWeekend(w)
-                // New Year's Day
-                || (d == 1 && m == Month.January)
-                // Peace Memorial Day
-                || (d == 28 && m == Month.February)
-                // Labor Day
-                || (d == 1 && m == Month.May)
-                // Double Tenth
-                || (d == 10 && m == Month.October)
+                // New Year's Day (possibly moved to Friday or Monday since 2015)
+                || ((d == 1 || (d == 2 && w == Weekday.Monday && y >= 2015)) && m == Month.January)
+                || (d == 31 && w == Weekday.Friday && m == Month.December && y >= 2015)
+                // Peace Memorial Day (possibly moved to Friday or Monday since 2015)
+                || ((d == 28 || (d == 27 && w == Weekday.Friday && y >= 2015)
+                     || (d == 29 && w == Weekday.Monday && y >= 2015)) && m == Month.February)
+                || (d == 1 && w == Weekday.Monday && m == Month.March && !Date.IsLeap(y) && y >= 2015)
+                // Labor Day (possibly moved to Friday or Monday since 2015)
+                || ((d == 1 || (d == 2 && w == Weekday.Monday && y >= 2015)) && m == Month.May)
+                || (d == 30 && w == Weekday.Friday && m == Month.April && y >= 2015)
+                // Teachers' Day (since 2025, possibly moved to Friday or Monday)
+                || ((d == 28 || (d == 27 && w == Weekday.Friday) || (d == 29 && w == Weekday.Monday))
+                    && m == Month.September && y >= 2025)
+                // Double Tenth (possibly moved to Friday or Monday since 2015)
+                || ((d == 10 || (d == 9 && w == Weekday.Friday && y >= 2015)
+                     || (d == 11 && w == Weekday.Monday && y >= 2015)) && m == Month.October)
+                // Taiwan Retrocession Day (since 2025, possibly moved to Friday or Monday)
+                || ((d == 25 || (d == 24 && w == Weekday.Friday) || (d == 26 && w == Weekday.Monday))
+                    && m == Month.October && y >= 2025)
+                // Constitution Day (since 2025, possibly moved to Friday or Monday)
+                || ((d == 25 || (d == 24 && w == Weekday.Friday) || (d == 26 && w == Weekday.Monday))
+                    && m == Month.December && y >= 2025)
                 )
             {
                 return false;
@@ -338,8 +363,6 @@ public sealed class Taiwan : Calendar
                     // Lunar New Year
                     || (d >= 18 && d <= 23 && m == Month.February)
                     // adjusted holidays
-                    || (d == 27 && m == Month.February)
-                    // adjusted holidays
                     || (d == 3 && m == Month.April)
                     // adjusted holidays
                     || (d == 6 && m == Month.April)
@@ -347,8 +370,6 @@ public sealed class Taiwan : Calendar
                     || (d == 19 && m == Month.June)
                     // adjusted holidays
                     || (d == 28 && m == Month.September)
-                    // adjusted holidays
-                    || (d == 9 && m == Month.October)
                     )
                 {
                     return false;
@@ -359,14 +380,10 @@ public sealed class Taiwan : Calendar
             {
                 if (// Lunar New Year
                     (d >= 8 && d <= 12 && m == Month.February)
-                    // adjusted holidays
-                    || (d == 29 && m == Month.February)
                     // Children's Day
                     || (d == 4 && m == Month.April)
                     // adjusted holidays
                     || (d == 5 && m == Month.April)
-                    // adjusted holidays
-                    || (d == 2 && m == Month.May)
                     // Dragon Boat Festival
                     || (d == 9 && m == Month.June)
                     // adjusted holidays
@@ -383,10 +400,8 @@ public sealed class Taiwan : Calendar
 
             if (y == 2017)
             {
-                if (// adjusted holidays
-                    (d == 2 && m == Month.January)
-                    // Lunar New Year
-                    || ((d >= 27 && m == Month.January) || (d == 1 && m == Month.February))
+                if (// Lunar New Year
+                    ((d >= 27 && m == Month.January) || (d == 1 && m == Month.February))
                     // adjusted holidays
                     || (d == 27 && m == Month.February)
                     // adjusted holidays
@@ -469,8 +484,6 @@ public sealed class Taiwan : Calendar
                     || (d == 1 && m == Month.October)
                     // adjusted holiday
                     || (d == 2 && m == Month.October)
-                    // adjusted holiday
-                    || (d == 9 && m == Month.October)
                     )
                 {
                     return false;
@@ -484,24 +497,16 @@ public sealed class Taiwan : Calendar
                     (d == 10 && m == Month.February)
                     // Lunar New Year
                     || (d >= 11 && d <= 16 && m == Month.February)
-                    // adjusted holiday
-                    || (d == 1 && m == Month.March)
                     // Children's Day
                     || (d == 2 && m == Month.April)
                     // adjusted holiday
                     || (d == 5 && m == Month.April)
-                    // adjusted holiday
-                    || (d == 30 && m == Month.April)
                     // Dragon Boat Festival
                     || (d == 14 && m == Month.June)
                     // adjusted holiday
                     || (d == 20 && m == Month.September)
                     // Mid-Autumn Festival
                     || (d == 21 && m == Month.September)
-                    // adjusted holiday
-                    || (d == 11 && m == Month.October)
-                    // adjusted holiday
-                    || (d == 31 && m == Month.December)
                     )
                 {
                     return false;
@@ -517,8 +522,6 @@ public sealed class Taiwan : Calendar
                     || (d == 4 && m == Month.April)
                     // Tomb Sweeping Day
                     || (d == 5 && m == Month.April)
-                    // adjusted holiday
-                    || (d == 2 && m == Month.May)
                     // Dragon Boat Festival
                     || (d == 3 && m == Month.June)
                     // adjusted holiday
@@ -532,9 +535,7 @@ public sealed class Taiwan : Calendar
             if (y == 2023)
             {
                 if (// adjusted holiday
-                    (d == 2 && m == Month.January)
-                    // adjusted holiday
-                    || (d == 20 && m == Month.January)
+                    (d == 20 && m == Month.January)
                     // Lunar New Year
                     || (d >= 21 && d <= 24 && m == Month.January)
                     // adjusted holiday
@@ -610,8 +611,6 @@ public sealed class Taiwan : Calendar
                     (d >= 12 && d <= 13 && m == Month.February)
                     // Lunar New Year
                     || (d >= 16 && d <= 20 && m == Month.February)
-                    // adjusted holiday (Peace Memorial Day falls on Saturday)
-                    || (d == 27 && m == Month.February)
                     // adjusted holiday
                     || (d == 3 && m == Month.April)
                     // adjusted holiday (Tomb-sweeping Day falls on Sunday)
@@ -620,8 +619,6 @@ public sealed class Taiwan : Calendar
                     || (d == 19 && m == Month.June)
                     // Mid-Autumn Festival
                     || (d == 25 && m == Month.September)
-                    // adjusted holiday (National Day falls on Saturday)
-                    || (d == 9 && m == Month.October)
                     )
                 {
                     return false;

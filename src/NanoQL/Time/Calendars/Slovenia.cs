@@ -15,18 +15,26 @@ namespace NanoQL.Time;
 /// <item><description>Sundays</description></item>
 /// <item><description>New Year's Day, January 1st</description></item>
 /// <item><description>New Year's Holiday, January 2nd</description></item>
+/// <item><description>Preseren Day, February 8th</description></item>
 /// <item><description>Good Friday</description></item>
 /// <item><description>Easter Monday</description></item>
+/// <item><description>Day of Uprising Against Occupation, April 27th</description></item>
 /// <item><description>May Day, May 1st</description></item>
 /// <item><description>May Day Holiday, May 2nd</description></item>
 /// <item><description>Statehood Day, June 25th</description></item>
 /// <item><description>Assumption of Mary, August 15th</description></item>
 /// <item><description>Reformation Day, October 31st</description></item>
+/// <item><description>Remembrance Day, November 1st</description></item>
 /// <item><description>Christmas Eve, December 24th</description></item>
 /// <item><description>Christmas, December 25th</description></item>
 /// <item><description>St. Stephen, December 26th</description></item>
 /// <item><description>New Year's Eve, December 31st</description></item>
 /// </list>
+/// </para>
+/// <para>
+/// Preseren Day, the Day of Uprising Against Occupation and Remembrance Day, and the public holiday after the floods of
+/// August 14th, 2023, are holidays, as QuantLib's master has them since 1.44 (#3049); QuantLib 1.44 holds them
+/// business days: a documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Slovenia : Calendar
@@ -90,10 +98,14 @@ public sealed class Slovenia : Calendar
                 || (d == 1 && m == Month.January)
                 // New Year's Holiday
                 || (d == 2 && m == Month.January)
+                // Preseren Day, the Slovenian Cultural Holiday
+                || (d == 8 && m == Month.February)
                 // Good Friday
                 || (dd == em - 3)
                 // Easter Monday
                 || (dd == em)
+                // Day of Uprising Against Occupation
+                || (d == 27 && m == Month.April)
                 // May Day
                 || (d == 1 && m == Month.May)
                 // May Day Holiday
@@ -102,8 +114,12 @@ public sealed class Slovenia : Calendar
                 || (d == 25 && m == Month.June)
                 // Assumption of Mary
                 || (d == 15 && m == Month.August)
+                // Public holiday after the floods
+                || (d == 14 && m == Month.August && y == 2023)
                 // Reformation Day
                 || (d == 31 && m == Month.October)
+                // Remembrance Day
+                || (d == 1 && m == Month.November)
                 // Christmas Eve
                 || (d == 24 && m == Month.December)
                 // Christmas

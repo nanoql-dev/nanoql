@@ -24,10 +24,12 @@ namespace NanoQL.Time;
 /// <item><description>New Year's Day, January 1st</description></item>
 /// <item><description>Independence Day, March 1st</description></item>
 /// <item><description>Arbour Day, April 5th (until 2005)</description></item>
-/// <item><description>Labour Day, May 1st</description></item>
+/// <item><description>Labour Day, May 1st (substitute holiday on the following Monday if on a weekend, from
+/// 2026)</description></item>
 /// <item><description>Children's Day, May 5th</description></item>
 /// <item><description>Memorial Day, June 6th</description></item>
-/// <item><description>Constitution Day, July 17th (until 2007)</description></item>
+/// <item><description>Constitution Day, July 17th (until 2007 and again from 2026, with a substitute holiday on the
+/// following Monday if on a weekend)</description></item>
 /// <item><description>Liberation Day, August 15th</description></item>
 /// <item><description>National Fondation Day, October 3th</description></item>
 /// <item><description>Hangeul Day, October 9th (from 2013)</description></item>
@@ -58,7 +60,9 @@ namespace NanoQL.Time;
 /// </para>
 /// <para>
 /// The 2025 presidential election day, June 3rd, 2025, is a holiday, as QuantLib's master has it since 1.44 (#2894);
-/// QuantLib 1.44 misses it: a documented divergence.
+/// QuantLib 1.44 misses it: a documented divergence. So are 2026's changes, as QuantLib's master has them (#3037):
+/// Constitution Day again from 2026, Labour Day's and Constitution Day's substitutes on a Monday from 2026, the local
+/// election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039.
 /// </para>
 /// </remarks>
 public sealed class SouthKorea : Calendar
@@ -134,13 +138,15 @@ public sealed class SouthKorea : Calendar
                 || (d == 5 && m == Month.April && y <= 2005)
                 // Labour Day
                 || (d == 1 && m == Month.May)
+                || (w == Weekday.Monday && (d == 2 || d == 3) && m == Month.May && y >= 2026)
                 // Children's Day
                 || (d == 5 && m == Month.May)
                 || (w == Weekday.Monday && (d == 6 || d == 7) && m == Month.May && y > 2013)
                 // Memorial Day
                 || (d == 6 && m == Month.June)
                 // Constitution Day
-                || (d == 17 && m == Month.July && y <= 2007)
+                || (d == 17 && m == Month.July && (y <= 2007 || y >= 2026))
+                || (w == Weekday.Monday && (d == 18 || d == 19) && m == Month.July && y >= 2026)
                 // Liberation Day
                 || (d == 15 && m == Month.August)
                 || (w == Weekday.Monday && (d == 16 || d == 17) && m == Month.August && y > 2020)
@@ -221,6 +227,7 @@ public sealed class SouthKorea : Calendar
                 || (d == 1 && m == Month.June && y == 2022) // Local election
                 || (d == 10 && m == Month.April && y == 2024) // National Assembly
                 || (d == 3 && m == Month.June && y == 2025) // Presidency
+                || (d == 3 && m == Month.June && y == 2026) // Local election
                 // Buddha's birthday
                 || (d == 26 && m == Month.May && y == 2004)
                 || (d == 15 && m == Month.May && y == 2005)
@@ -258,6 +265,7 @@ public sealed class SouthKorea : Calendar
                 || (d == 22 && m == Month.May && y == 2037)
                 || (d == 11 && m == Month.May && y == 2038)
                 || (d == 2 && m == Month.May && y == 2039) // Substitute holiday
+                || (d == 3 && m == Month.May && y == 2039) // Substitute holiday
                 || (d == 18 && m == Month.May && y == 2040)
                 || (d == 7 && m == Month.May && y == 2041)
                 || (d == 26 && m == Month.May && y == 2042)
