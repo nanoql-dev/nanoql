@@ -18,6 +18,9 @@ below).
   [the porting playbook](docs/porting-playbook.md#10-moving-to-a-new-quantlib-release): the steps from the release's
   tag, in commits that each pass the gates while files sit at both releases, and the tools,
   `tools/upstream-diff.py` for QuantLib's changes and `tools/gates.py`, which runs the gates in order.
+- **A vector file CI doesn't reproduce is kept:** `tools/vectors/reproduce.py --keep-differing <folder>` writes the
+  fresh generation of each file that differs under the folder, and CI's reproducibility job uploads them as its
+  `differing-vectors` artifact, to read against the committed files.
 
 ### Changed
 

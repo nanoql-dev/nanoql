@@ -875,7 +875,16 @@ jobs:
         if: steps.which.outputs.run == 'true'
         env:
           GENERATORS: ${{ steps.which.outputs.args }}
-        run: python -I tools/vectors/reproduce.py $GENERATORS
+        run: python -I tools/vectors/reproduce.py --keep-differing "$RUNNER_TEMP/differing" $GENERATORS
+      # A file the runner doesn't reproduce, as the runner generated it, to read against the committed one.
+      - name: Keep the differing files
+        if: failure() && steps.which.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: differing-vectors
+          path: ${{ runner.temp }}/differing
+          if-no-files-found: ignore
+          retention-days: 7
 
   dco:
     name: Sign-off
