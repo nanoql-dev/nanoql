@@ -21,6 +21,11 @@ below).
 - **A vector file CI doesn't reproduce is kept:** `tools/vectors/reproduce.py --keep-differing <folder>` writes the
   fresh generation of each file that differs under the folder, and CI's reproducibility job uploads them as its
   `differing-vectors` artifact, to read against the committed files.
+- **Known differences for the reproducibility check:** a vector file GitHub's Windows Server 2022 runner doesn't
+  reproduce byte for byte, because the source library's own computation takes a maths function Windows supplies, is
+  listed with its reason in `tests/known-differences/reproducibility/windows-2022.txt`. CI's check passes it when it
+  agrees with the committed file but in its numbers' last places (`reproduce.py --known-differences`). One file is
+  listed: QLNet's `MBSFixedRateBond.json`, whose prepayment rate takes .NET's `Math.Pow`.
 
 ### Changed
 
@@ -60,6 +65,11 @@ below).
 - **The C++ harness's build,** `tools/cxx/build.py`, refused a machine with a CMake or a Ninja of its own on `PATH`,
   GitHub's Windows runners among them: Visual Studio's developer environment puts its CMake and Ninja behind the
   machine's, and the build takes Visual Studio 2022's alone. It now puts them first.
+- **Two vector files GitHub's Windows Server 2022 runner didn't reproduce,** `cxx/math/generallinearleastsquares.json`
+  and `pricingengines/vanilla/analyticcevengine.json`: their generators computed an input with CPython's `**`, which
+  calls the `pow` Windows supplies, and its last bit differs between Windows versions. They now take the power from
+  `tools/vectors/vectors.py`'s `power`, correctly rounded in software. The CEV file is unchanged; in the least-squares
+  file one input of the cubic fit moves by its last bit, and the fit's outputs with it.
 
 ## [2.3.1] - 2026-11-09
 

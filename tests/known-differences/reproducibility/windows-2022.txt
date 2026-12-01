@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The nanoql Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# The vector files GitHub's windows-2022 runner, Windows Server 2022, doesn't reproduce byte for byte, each with its
+# reason: a computation of the source library's own whose last bits come from a C runtime function Windows supplies,
+# which differs between Windows versions (docs/porting-playbook.md §7.2 and §8). A generator's own computation doesn't
+# go here: it computes the function in software instead, a power through tools/vectors/vectors.py's power. CI's
+# reproducibility job passes a listed file that differs when it agrees with the committed one but in its numbers' last
+# places, and is red on any other difference (tools/vectors/reproduce.py --known-differences). One file per line: its
+# path from the repository root, a colon and its reason.
+tests/vectors/qlnet/Instruments/Bonds/MBSFixedRateBond.json: QLNet's PSACurve takes the monthly rate as 1 - Math.Pow(1 - CPR, 1/12), and .NET's Math.Pow calls the pow Windows supplies, whose last bit differs from Windows 11's at a CPR of 0.72, which the 1500% and 2000% pools' later flows carry.

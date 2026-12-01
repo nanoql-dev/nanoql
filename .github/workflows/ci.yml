@@ -871,11 +871,15 @@ jobs:
         if: steps.which.outputs.qlnet == 'true'
         with:
           global-json-file: global.json
+      # A file this runner is known not to reproduce byte for byte, from a C runtime function Windows supplies, is on
+      # its list with its reason, and passes when it agrees but in its numbers' last places.
       - name: Rerun the generators
         if: steps.which.outputs.run == 'true'
         env:
           GENERATORS: ${{ steps.which.outputs.args }}
-        run: python -I tools/vectors/reproduce.py --keep-differing "$RUNNER_TEMP/differing" $GENERATORS
+          KEEP: ${{ runner.temp }}/differing
+          KNOWN: tests/known-differences/reproducibility/windows-2022.txt
+        run: python -I tools/vectors/reproduce.py --keep-differing "$KEEP" --known-differences "$KNOWN" $GENERATORS
       # A file the runner doesn't reproduce, as the runner generated it, to read against the committed one.
       - name: Keep the differing files
         if: failure() && steps.which.outputs.run == 'true'

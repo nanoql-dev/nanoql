@@ -44,7 +44,7 @@ def cases():
                                      ("Hermite, 20 samples", 20, 3, HERMITE), ("Laguerre line", 12, 1, LAGUERRE)]:
             xs = [rnd.uniform(0.0, 3.0) for _ in range(n)]
             c = [rnd.uniform(-2.0, 2.0) for _ in range(order + 1)]
-            ys = [sum(c[k] * x ** k for k in range(order + 1)) + rnd.gauss(0.0, 0.1) for x in xs]
+            ys = [sum(c[k] * v.power(x, k) for k in range(order + 1)) + rnd.gauss(0.0, 0.1) for x in xs]
             fit = H.call("GeneralLinearLeastSquares(Real)", xs, ys, order, kind)
             out.append({"name": name,
                         "inputs": {"settings": st, "xs": xs, "ys": ys, "order": order, "polynomialType": kind},
@@ -57,7 +57,7 @@ def cases():
                     "expected": expected(fit, 3)})
         for dim, n, order in [(2, 20, 2), (3, 30, 1), (2, 15, 1)]:
             points = [[rnd.uniform(0.5, 1.5) for _ in range(dim)] for _ in range(n)]
-            ys = [sum(p) ** 2 + rnd.gauss(0.0, 0.05) for p in points]
+            ys = [v.power(sum(p), 2) + rnd.gauss(0.0, 0.05) for p in points]
             fit = H.call("GeneralLinearLeastSquares(Array)", points, ys, dim, order, MONOMIAL)
             out.append({"name": f"{dim} factors, order {order}, {n} samples",
                         "inputs": {"settings": st, "points": points, "ys": ys, "dim": dim, "order": order,

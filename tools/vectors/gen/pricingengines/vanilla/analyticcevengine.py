@@ -68,7 +68,7 @@ def cases():
             discount = ql.YieldTermStructureHandle(bsp.curve(curve_spec))
             for beta in BETAS:
                 for sigma in SIGMAS:
-                    alpha = sigma * f0 ** (1.0 - beta)
+                    alpha = sigma * v.power(f0, 1.0 - beta)
                     for days in DAYS:
                         exercise_date = R + days
                         t = discount.timeFromReference(exercise_date)
@@ -99,7 +99,7 @@ def cases():
                                         "expected": {"NPV": npvs}})
     curve_spec = bsp.flat_spec(R, 0.03)
     discount = ql.YieldTermStructureHandle(bsp.curve(curve_spec))
-    alpha = 0.3 * 100.0 ** 0.5
+    alpha = 0.3 * v.power(100.0, 0.5)
     for name, exercise in [("expired", {"type": "European", "date": (R - 1).serialNumber()}),
                            ("American exercise refused",
                             {"type": "American", "earliestDate": R.serialNumber(), "date": (R + 365).serialNumber()})]:

@@ -10,6 +10,8 @@ A generator builds its cases with these helpers and calls main(), which writes t
 The output root defaults to the repository's tests/vectors; tools/vectors/reproduce.py passes a temporary one.
 """
 import contextlib
+import decimal
+import fractions
 import json
 import math
 import os
@@ -59,6 +61,17 @@ def enc(x):
     if x is None or isinstance(x, str):
         return x
     raise TypeError(f"no vector encoding for {type(x).__name__}")
+
+
+def power(x, y):
+    """x ** y for a value a generator writes, correctly rounded and computed in software: CPython's ** and math.pow
+    call the C runtime's pow, which on Windows comes with the operating system and whose last bit differs between
+    Windows versions (docs/porting-playbook.md §7.2). An integer y is exact, through fractions; any other goes through
+    decimal at 40 digits."""
+    if isinstance(y, int):
+        return float(fractions.Fraction(x) ** y)
+    with decimal.localcontext(prec=40):
+        return float(decimal.Decimal(x) ** decimal.Decimal(y))
 
 
 def settings(evaluation_date, include_reference_date_events=False, include_todays_cash_flows=None,

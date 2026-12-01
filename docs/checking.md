@@ -69,7 +69,10 @@ entry each, and a check fails if the page and the tests disagree.
 
 - **The vectors are committed,** so the tests need neither Python nor QuantLib. Rerun in their pinned environment
   (Python 3.12 on Windows x64, every package pinned by its hash), the generators reproduce the committed files byte for
-  byte. A change to a generator is checked by rerunning it.
+  byte. A change to a generator is checked by rerunning it, on GitHub's Windows Server 2022 runner too. There one
+  file differs in its last bits, QLNet's mortgage-backed bond, which QLNet computes with a maths function Windows
+  supplies, and Windows versions differ in it; that file is checked within the vectors' tolerance instead, as
+  [its list](https://github.com/nanoql-dev/nanoql/tree/main/tests/known-differences/reproducibility) records.
 - **Each ported file names its source:** the file it was ported from, QuantLib's, Boost's or QLNet's, and the release.
   A check confirms that the path exists at that release's tag, and that the file carries the source's copyright lines
   word for word.
