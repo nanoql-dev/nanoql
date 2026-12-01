@@ -70,6 +70,9 @@ below).
   calls the `pow` Windows supplies, and its last bit differs between Windows versions. They now take the power from
   `tools/vectors/vectors.py`'s `power`, correctly rounded in software. The CEV file is unchanged; in the least-squares
   file one input of the cubic fit moves by its last bit, and the fit's outputs with it.
+- **CI's bindings jobs** failed when Maven Central refused the Maven download with HTTP 429, as it does at times for
+  GitHub's shared runners. They now keep the archive in GitHub's cache, keyed by its SHA-512, and retry a refused
+  download five times, 30 seconds apart.
 
 ## [2.3.1] - 2026-11-09
 

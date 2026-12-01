@@ -278,6 +278,9 @@ jobs:
       # a margin, relative or else absolute, which the replayers tally, is a local run's to set.
       NANOQL_REPLAY_TOLERANCE: "0"
       NANOQL_REPLAY_ABS_TOLERANCE: "0"
+      # Here rather than on the step, so the archive's cache is keyed by its checksum.
+      MAVEN_URL: https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz
+      MAVEN_SHA512: a555254d6b53d267965a3404ecb14e53c3827c09c3b94b5678835887ab404556bfaf78dcfe03ba76fa2508649dca8531c74bca4d5846513522404d48e8c4ac8b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -563,18 +566,24 @@ jobs:
         with:
           distribution: ${{ matrix.rid == 'win-arm64' && 'microsoft' || 'temurin' }}
           java-version: "25"
+      - name: Maven 3.9.9's archive, cached
+        if: needs.java-ffi.result == 'success'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/maven-archive
+          key: maven-${{ env.MAVEN_SHA512 }}
       - name: Maven 3.9.9, checked
         if: needs.java-ffi.result == 'success'
-        env:
-          MAVEN_URL: https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz
-          MAVEN_SHA512: a555254d6b53d267965a3404ecb14e53c3827c09c3b94b5678835887ab404556bfaf78dcfe03ba76fa2508649dca8531c74bca4d5846513522404d48e8c4ac8b
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/maven.tar.gz" "$MAVEN_URL"
+          mkdir -p "$RUNNER_TEMP/maven-archive"
+          archive="$RUNNER_TEMP/maven-archive/maven.tar.gz"
+          # Maven Central answers 429 to the shared runners at times: curl waits and retries.
+          [ -f "$archive" ] || curl -sSfL --retry 5 --retry-delay 30 -o "$archive" "$MAVEN_URL"
           # The archive on stdin: given a name holding a backslash (Windows' RUNNER_TEMP), sha512sum escapes the line.
-          sum=$( (sha512sum < "$RUNNER_TEMP/maven.tar.gz" 2>/dev/null || shasum -a 512 < "$RUNNER_TEMP/maven.tar.gz") | cut -d' ' -f1)
+          sum=$( (sha512sum < "$archive" 2>/dev/null || shasum -a 512 < "$archive") | cut -d' ' -f1)
           [ "$sum" = "$MAVEN_SHA512" ] || { echo "::error::Maven's archive doesn't match its SHA-512"; exit 1; }
           # From the folder itself: GNU tar reads a Windows path's colon as a remote host and unquotes its backslashes.
-          (cd "$RUNNER_TEMP" && tar -xzf maven.tar.gz)
+          (cd "$RUNNER_TEMP" && tar -xzf maven-archive/maven.tar.gz)
           echo "$RUNNER_TEMP/apache-maven-3.9.9/bin" >> "$GITHUB_PATH"
       - name: The Java layer, its conformance suite and the vector suite replayed through it
         id: java
