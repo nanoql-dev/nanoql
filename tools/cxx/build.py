@@ -108,7 +108,17 @@ def developer_environment():
         k, sep, v = line.partition("=")
         if sep and k:
             env[k] = v
-    found = {name: shutil.which(name, path=env.get("PATH", env.get("Path", ""))) for name in ("cl", "cmake", "ninja")}
+    # Visual Studio's CMake and Ninja go first: its developer environment appends them to PATH
+    # (Common7\Tools\vsdevcmd\ext\cmake.bat), behind a CMake or a Ninja the machine has of its own; GitHub's Windows
+    # runners have both.
+    path_key = next((k for k in env if k.upper() == "PATH"), "PATH")
+    ide_cmake = os.path.join(vs, "Common7", "IDE", "CommonExtensions", "Microsoft", "CMake")
+    own = [os.path.join(ide_cmake, "CMake", "bin"), os.path.join(ide_cmake, "Ninja")]
+    for folder in own:
+        if not os.path.isdir(folder):
+            raise Refused(f"no {folder}: install Visual Studio 2022's C++ CMake tools for Windows")
+    env[path_key] = os.pathsep.join(own + [env.get(path_key, "")])
+    found = {name: shutil.which(name, path=env[path_key]) for name in ("cl", "cmake", "ninja")}
     for name, path in found.items():
         if path is None:
             raise Refused(f"{name} is not on the developer environment's PATH")

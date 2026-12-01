@@ -54,6 +54,9 @@ below).
   rerun the generator of a vector file a change took or edited by itself, and now does, with a generated file no
   generator writes a red; and `tools/check-coverage.py` read the change against `HEAD` where `gates.py --base`
   read another base, and now takes `--base`.
+- **The C++ harness's build,** `tools/cxx/build.py`, refused a machine with a CMake or a Ninja of its own on `PATH`,
+  GitHub's Windows runners among them: Visual Studio's developer environment puts its CMake and Ninja behind the
+  machine's, and the build takes Visual Studio 2022's alone. It now puts them first.
 
 ## [2.3.1] - 2026-11-09
 
