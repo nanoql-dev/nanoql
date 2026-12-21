@@ -6,7 +6,7 @@ Date::maxDate() when its range ends on 31 December 2199, a documented divergence
 changes are listed as the case's skip input and left out of the holidays; the reader leaves them out of nanoql's list
 too. The market is QuantLib's SouthKorea::Market integer.
 tests/NanoQL.Tests/Vectors/Time/Calendars/SouthKoreaVectorTests.cs reads it. The dates QuantLib's master changes
-since 1.44 (#3037), which nanoql takes ahead of the pin, join the skip input, those where QuantLib 1.44 answers
+since 1.44 (#3037, #3170), which nanoql takes ahead of the pin, join the skip input, those where QuantLib 1.44 answers
 otherwise."""
 import os
 import sys
@@ -31,6 +31,8 @@ def skipped(market, c):
     # QuantLib's master's 2026 changes (#3037): Constitution Day again from 2026, its substitute and Labour Day's on the
     # following Monday, the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039
     added = [ql.Date(3, ql.June, 2026), ql.Date(3, ql.May, 2039)]
+    # the temporary holidays it moves from the exchange's calendar to the settlement one, which KRX's follows (#3170)
+    added += [ql.Date(6, ql.May, 2016), ql.Date(2, ql.October, 2017)]
     for y in range(2026, 2200):
         added.append(ql.Date(17, ql.July, y))
         for d, m in ((18, ql.July), (19, ql.July), (2, ql.May), (3, ql.May)):

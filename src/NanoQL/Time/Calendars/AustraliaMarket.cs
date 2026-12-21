@@ -9,7 +9,7 @@ namespace NanoQL.Time;
 /// <summary>The Australian calendars: the markets an <see cref="Australia"/> calendar can follow.</summary>
 public enum AustraliaMarket
 {
-    /// <summary>Generic settlement calendar.</summary>
+    /// <summary>Sydney banking settlement calendar.</summary>
     Settlement,
 
     /// <summary>Australia ASX calendar.</summary>

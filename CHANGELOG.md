@@ -39,18 +39,26 @@ below).
 
 - **Calendars, as QuantLib's development branch has them ahead of its next release,** each listed with its QuantLib
   change on [the divergences page](docs/divergences.md):
-  - China's 2027 holidays, the stock exchange's and the interbank market's working weekends, and Hong Kong's (#17);
-    Thailand's for 2026 and 2027, with 2025's two special holidays;
+  - China's 2027 holidays, the stock exchange's and the interbank market's working weekends, Hong Kong's, Taiwan's
+    and Indonesia's (#17); the Philippines' All Souls' Day and Christmas Eve in 2027; Thailand's for 2026 and 2027,
+    with 2025's two special holidays;
   - Poland's Christmas Eve from 2025; Croatia's All Saints' Day; Slovenia's Preseren Day, Day of Uprising Against
     Occupation and Remembrance Day; Malta's January 2nd and June 7th; Serbia's May 2nd and the working day after a
     holiday on a Sunday;
   - Taiwan's Teachers' Day, Retrocession Day and Constitution Day from 2025, and its holidays moved to a Friday or a
     Monday by rule; South Korea's changes from 2026, Constitution Day and its substitute, Labour Day's substitute
-    and the 2026 local election; Botswana's holidays under its Public Holidays Act, where Tuesday October 3rd after a
-    Sunday October 1st, a holiday in 2.3.1, is now a business day, as the Act's provisos have it (next in 2028);
-  - Hong Kong's December 27th when Christmas falls on a weekend, and three earlier years' holidays; India's 2024 and
-    2025 clearing holidays it lacked; Japan's equinoxes from 2100, and May 4th and 6th before 2007; and September
-    12th, 2001, in the US government bond and SOFR calendars.
+    and the 2026 local election, and in the settlement calendar May 6th, 2016, and October 2nd, 2017; Botswana's
+    holidays under its Public Holidays Act, where Tuesday October 3rd after a Sunday October 1st, a holiday in 2.3.1,
+    is now a business day, as the Act's provisos have it (next in 2028);
+  - Argentina's Christmas, which it lacked, and its holidays since 2007: Malvinas Day, the Day of Remembrance for
+    Truth and Justice, Carnival, National Sovereignty Day and General Güemes' day, with General Belgrano's day on
+    June 20th from 2012. A third Monday of June that is neither general's day, a holiday in 2.3.1, is now a business
+    day (next on June 19th, 2028);
+  - Australia's settlement calendar around ANZAC Day: April 27th, 2026, and April 26th, 2027, the Monday after a
+    Sunday April 25th up to 2010, and April 26th, 2011; and Sydney's APEC holiday, September 7th, 2007;
+  - Hong Kong's December 27th when Christmas falls on a weekend, and three earlier years' holidays; India's clearing
+    holidays of 2015 to 2018, and those of 2021, 2022, 2024 and 2025 it lacked; Japan's equinoxes from 2100, and May
+    4th and 6th before 2007; and September 12th, 2001, in the US government bond and SOFR calendars.
 - **The ECB's reserve maintenance dates for 2025 to 2028,** as QuantLib's development branch has them: every date
   after December 18th, 2024, was refused.
 - **A fresh clone on Windows** failed two checks on its line endings alone, `reproduce.py conventions/` and

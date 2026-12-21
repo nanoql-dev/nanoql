@@ -2120,9 +2120,10 @@ public class CalendarsTests
 
         // Moved: the check of line 2146 on 2025, whose list misses the presidential election day, June 3rd, moves to
         // Divergences/SouthKoreaElection2025Tests.cs with upstream's line, and on the days QuantLib's master adds from
-        // 2026 (#3037), to Divergences/SouthKoreaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list
-        // stands.
-        static bool Kept(Date d) => d.Year != 2025 && !SouthKoreaFrom2026(d);
+        // 2026 (#3037) and the two it adds to this calendar in 2016 and 2017 (#3170), to
+        // Divergences/SouthKoreaUpstreamHolidaysTests.cs with upstream's lines; the rest of the list stands.
+        static bool Kept(Date d) => d.Year != 2025 && !SouthKoreaFrom2026(d)
+            && d != new Date(6, May, 2016) && d != new Date(2, October, 2017);
         CheckHolidays(
             c.HolidayList(new Date(1, January, 2004), new Date(31, December, 2050)).Where(Kept),
             expectedHol.Where(Kept));

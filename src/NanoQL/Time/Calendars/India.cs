@@ -25,7 +25,7 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// Other holidays for which no rule is given (data available for 2005-2014, 2019-2026 only:)
+/// Other holidays for which no rule is given (data available for 2005-2026 only:)
 /// <list type="bullet">
 /// <item><description>Bakri Id</description></item>
 /// <item><description>Moharram</description></item>
@@ -47,7 +47,8 @@ namespace NanoQL.Time;
 /// <para>
 /// The stock exchange's 2024 and 2025 clearing holidays QuantLib 1.44 lacks, Id-E-Milad's moved days among them, are
 /// QuantLib's master's since 1.44 (#3022), which also drops 1.44's note that those years' Ramzan Id, Bakri Id and
-/// Id-E-Milad rest on estimates: a documented divergence.
+/// Id-E-Milad rest on estimates: a documented divergence. So are the 2015 to 2018 data, which 1.44 lacks whole, and
+/// the nine clearing holidays its 2021 and 2022 data lack, QuantLib's master's too (#3143).
 /// </para>
 /// <para>
 /// The year-by-year data end in 2026: after it, only the rules for fixed dates and weekends apply,
@@ -383,6 +384,146 @@ public sealed class India : Calendar
                 }
             }
 
+            if (y == 2015)
+            {
+                if ( // Mahashivratri
+                    (d == 17 && m == Month.February)
+                    // Chatrapati Shivaji Jayanti
+                    || (d == 19 && m == Month.February)
+                    // Holi
+                    || (d == 6 && m == Month.March)
+                    // Annual Bank Closing
+                    || (d == 1 && m == Month.April)
+                    // Mahavir Jayanti
+                    || (d == 2 && m == Month.April)
+                    // Buddha Pournima
+                    || (d == 4 && m == Month.May)
+                    // Annual Closing of RBI
+                    || (d == 1 && m == Month.July)
+                    // Parsi New Year
+                    || (d == 18 && m == Month.August)
+                    // Ganesh Chaturthi
+                    || (d == 17 && m == Month.September)
+                    // Bakri Id
+                    || (d == 25 && m == Month.September)
+                    // Dasera
+                    || (d == 22 && m == Month.October)
+                    // Diwali - Laxmi Pujan
+                    || (d == 11 && m == Month.November)
+                    // Diwali - Balipratipada
+                    || (d == 12 && m == Month.November)
+                    // Gurunank Jayanti
+                    || (d == 25 && m == Month.November)
+                    // Id-E-Milad
+                    || (d == 24 && m == Month.December))
+                {
+                    return false;
+                }
+            }
+
+            if (y == 2016)
+            {
+                if ( // Chatrapati Shivaji Jayanti
+                    (d == 19 && m == Month.February)
+                    // Mahashivratri
+                    || (d == 7 && m == Month.March)
+                    // Holi
+                    || (d == 24 && m == Month.March)
+                    // Annual Bank Closing
+                    || (d == 1 && m == Month.April)
+                    // Gudi Padwa
+                    || (d == 8 && m == Month.April)
+                    // Ram Navami
+                    || (d == 15 && m == Month.April)
+                    // Mahavir Jayanti
+                    || (d == 19 && m == Month.April)
+                    // Ramzan Id
+                    || (d == 6 && m == Month.July)
+                    // Parsi New Year
+                    || (d == 17 && m == Month.August)
+                    // Ganesh Chaturthi
+                    || (d == 5 && m == Month.September)
+                    // Bakri Id
+                    || (d == 13 && m == Month.September)
+                    // Dasera
+                    || (d == 11 && m == Month.October)
+                    // Moharram
+                    || (d == 12 && m == Month.October)
+                    // Diwali - Balipratipada
+                    || (d == 31 && m == Month.October)
+                    // Gurunank Jayanti
+                    || (d == 14 && m == Month.November)
+                    // Id-E-Milad
+                    || (d == 12 && m == Month.December))
+                {
+                    return false;
+                }
+            }
+
+            if (y == 2017)
+            {
+                if ( // Mahashivratri
+                    (d == 24 && m == Month.February)
+                    // Holi
+                    || (d == 13 && m == Month.March)
+                    // Gudi Padwa
+                    || (d == 28 && m == Month.March)
+                    // Ram Navami
+                    || (d == 4 && m == Month.April)
+                    // Buddha Pournima
+                    || (d == 10 && m == Month.May)
+                    // Ramzan Id
+                    || (d == 26 && m == Month.June)
+                    // Parsi New Year
+                    || (d == 17 && m == Month.August)
+                    // Ganesh Chaturthi
+                    || (d == 25 && m == Month.August)
+                    // Diwali - Laxmi Pujan
+                    || (d == 19 && m == Month.October)
+                    // Diwali - Balipratipada
+                    || (d == 20 && m == Month.October)
+                    // Id-E-Milad
+                    || (d == 1 && m == Month.December))
+                {
+                    return false;
+                }
+            }
+
+            if (y == 2018)
+            {
+                if ( // Mahashivratri
+                    (d == 13 && m == Month.February)
+                    // Chatrapati Shivaji Jayanti
+                    || (d == 19 && m == Month.February)
+                    // Holi
+                    || (d == 2 && m == Month.March)
+                    // Mahavir Jayanti
+                    || (d == 29 && m == Month.March)
+                    // Buddha Pournima
+                    || (d == 30 && m == Month.April)
+                    // Parsi New Year
+                    || (d == 17 && m == Month.August)
+                    // Bakri Id
+                    || (d == 22 && m == Month.August)
+                    // Ganesh Chaturthi
+                    || (d == 13 && m == Month.September)
+                    // Moharram
+                    || (d == 20 && m == Month.September)
+                    // Dasera
+                    || (d == 18 && m == Month.October)
+                    // Diwali - Laxmi Pujan
+                    || (d == 7 && m == Month.November)
+                    // Diwali - Balipratipada
+                    || (d == 8 && m == Month.November)
+                    // Id-E-Milad
+                    || (d == 21 && m == Month.November)
+                    // Gurunank Jayanti
+                    || (d == 23 && m == Month.November))
+                {
+                    return false;
+                }
+            }
+
             if (y == 2019)
             {
                 if ( // Chatrapati Shivaji Jayanti
@@ -457,22 +598,32 @@ public sealed class India : Calendar
                     || (d == 11 && m == Month.March)
                     // Holi
                     || (d == 29 && m == Month.March)
+                    // Annual Bank Closing
+                    || (d == 1 && m == Month.April)
                     // Gudi Padwa
                     || (d == 13 && m == Month.April)
                     // Mahavir Jayanti
                     || (d == 14 && m == Month.April)
                     // Ram Navami
                     || (d == 21 && m == Month.April)
+                    // Ramzan Id
+                    || (d == 13 && m == Month.May)
                     // Buddha Pournima
                     || (d == 26 && m == Month.May)
                     // Bakri Id
                     || (d == 21 && m == Month.July)
+                    // Parsi New Year
+                    || (d == 16 && m == Month.August)
+                    // Moharram
+                    || (d == 19 && m == Month.August)
                     // Ganesh Chaturthi
                     || (d == 10 && m == Month.September)
                     // Dasera
                     || (d == 15 && m == Month.October)
                     // Id-E-Milad
                     || (d == 19 && m == Month.October)
+                    // Diwali - Laxmi Pujan
+                    || (d == 4 && m == Month.November)
                     // Diwali - Balipratipada
                     || (d == 5 && m == Month.November)
                     // Gurunank Jayanti
@@ -488,14 +639,22 @@ public sealed class India : Calendar
                     (d == 1 && m == Month.March)
                     // Holi
                     || (d == 18 && m == Month.March)
+                    // Annual Bank Closing
+                    || (d == 1 && m == Month.April)
                     // Ramzan Id
                     || (d == 3 && m == Month.May)
                     // Buddha Pournima
                     || (d == 16 && m == Month.May)
+                    // Moharram
+                    || (d == 9 && m == Month.August)
+                    // Parsi New Year
+                    || (d == 16 && m == Month.August)
                     // Ganesh Chaturthi
                     || (d == 31 && m == Month.August)
                     // Dasera
                     || (d == 5 && m == Month.October)
+                    // Diwali - Laxmi Pujan
+                    || (d == 24 && m == Month.October)
                     // Diwali - Balipratipada
                     || (d == 26 && m == Month.October)
                     // Gurunank Jayanti

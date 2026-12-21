@@ -21,7 +21,7 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// Other holidays for which no rule is given (data available for 2005-2026 only:)
+/// Other holidays for which no rule is given (data available for 2005-2027 only:)
 /// <list type="bullet">
 /// <item><description>Idul Adha</description></item>
 /// <item><description>Ied Adha</description></item>
@@ -38,8 +38,9 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// The year-by-year data end in 2026: after it, only the rules for fixed dates and weekends apply,
-/// as in QuantLib.
+/// The year-by-year data end in 2027: after it, only the rules for fixed dates and weekends apply, as in
+/// QuantLib. The 2027 data are QuantLib's master's since 1.44 (#3130), where QuantLib 1.44's end in 2026: a
+/// documented divergence.
 /// </para>
 /// </remarks>
 public sealed class Indonesia : Calendar
@@ -703,6 +704,40 @@ public sealed class Indonesia : Calendar
                     || (d == 16 && m == Month.June)
                     // Birthday of the prophet Muhammad SAW
                     || (d == 25 && m == Month.August)
+                    // National leave
+                    || (d == 24 && m == Month.December)
+                    // Trading Holiday
+                    || (d == 31 && m == Month.December)
+                    )
+                {
+                    return false;
+                }
+            }
+
+            if (y == 2027)
+            {
+                if (// Isra' Mi'raj of the prophet Muhammad SAW
+                    (d == 5 && m == Month.January)
+                    // National leave
+                    || (d == 5 && m == Month.February)
+                    // Saka New Year
+                    || (d == 8 && m == Month.March)
+                    // National leave
+                    || (d == 9 && m == Month.March)
+                    // Ied ul-Fitr
+                    || (d == 10 && m == Month.March)
+                    || (d == 11 && m == Month.March)
+                    // National leave
+                    || (d == 12 && m == Month.March)
+                    || (d == 15 && m == Month.March)
+                    || (d == 25 && m == Month.March)
+                    // Eid ul-Adha
+                    || (d == 17 && m == Month.May)
+                    // National leave
+                    || (d == 18 && m == Month.May)
+                    || (d == 19 && m == Month.May)
+                    // Birth of Buddha
+                    || (d == 20 && m == Month.May)
                     // National leave
                     || (d == 24 && m == Month.December)
                     // Trading Holiday

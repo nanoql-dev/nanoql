@@ -70,10 +70,11 @@ namespace NanoQL.Time;
 /// The Islamic festivals, Chinese New Year and the additional special days are set each year by presidential
 /// proclamation rather than by rule, so they are tabulated from the published proclamations rather than computed.
 /// Outside the tabulated range only the rule-based holidays above are returned. The 2027 proclamation had not been
-/// issued when this calendar was written, so the 2027 entries cover only the festivals whose dates can be predicted
-/// (Chinese New Year and the two Islamic festivals, the latter still subject to moon sighting); any additional special
-/// (non-working) day declared for that year is missing. The rules also predate the "holiday economics" transfers of RA
-/// 9492, so years before 2011 are not reliable.
+/// issued when this calendar was written, so the 2027 entries first covered only the festivals whose dates can be
+/// predicted (Chinese New Year and the two Islamic festivals, the latter still subject to moon sighting); 2027's
+/// additional special (non-working) days on weekdays, All Souls' Day and Christmas Eve, are QuantLib's master's since
+/// 1.44 (#3223), business days in QuantLib 1.44: a documented divergence. The rules also predate the "holiday
+/// economics" transfers of RA 9492, so years before 2011 are not reliable.
 /// </para>
 /// <para>
 /// Holiday dates compiled from the presidential proclamations published by the Official Gazette and the Presidential
@@ -253,6 +254,8 @@ file static class PhilippinesHelpers
         new(6, Month.February, 2027), // Chinese New Year
         new(10, Month.March, 2027), // Eid'l Fitr
         new(17, Month.May, 2027), // Eid'l Adha
+        new(2, Month.November, 2027), // All Souls' Day
+        new(24, Month.December, 2027), // Christmas Eve
     ];
 
     private static readonly ImmutableHashSet<Date> Withdrawn =

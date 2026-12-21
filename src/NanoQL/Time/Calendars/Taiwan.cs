@@ -28,7 +28,7 @@ namespace NanoQL.Time;
 /// </list>
 /// </para>
 /// <para>
-/// Other holidays for which no rule is given (data available for 2002-2026 only:)
+/// Other holidays for which no rule is given (data available for 2002-2027 only:)
 /// <list type="bullet">
 /// <item><description>Chinese Lunar New Year</description></item>
 /// <item><description>Tomb Sweeping Day</description></item>
@@ -40,7 +40,7 @@ namespace NanoQL.Time;
 /// The moves to a Friday or a Monday since 2015, as rules in place of the year-by-year data's adjusted days, and
 /// Teachers' Day, Taiwan Retrocession Day and Constitution Day from 2025 are QuantLib's master's since 1.44 (#2920);
 /// QuantLib 1.44 holds the three days business days, and moves its holidays only where its yearly data list the
-/// adjusted day: a documented divergence.
+/// adjusted day: a documented divergence. So are the 2027 data, QuantLib's master's (#3129), where 1.44's end in 2026.
 /// </para>
 /// </remarks>
 public sealed class Taiwan : Calendar
@@ -619,6 +619,29 @@ public sealed class Taiwan : Calendar
                     || (d == 19 && m == Month.June)
                     // Mid-Autumn Festival
                     || (d == 25 && m == Month.September)
+                    )
+                {
+                    return false;
+                }
+            }
+
+            if (y == 2027)
+            {
+                if (// no trading, the market opens only for clearing and settlement
+                    (d >= 2 && d <= 3 && m == Month.February)
+                    // Lunar New Year
+                    || (d >= 4 && d <= 5 && m == Month.February)
+                    || (d == 8 && m == Month.February)
+                    // adjusted holiday
+                    || (d >= 9 && d <= 10 && m == Month.February)
+                    // Tomb-sweeping Day
+                    || (d == 5 && m == Month.April)
+                    // adjusted holiday (Children's Day falls on Sunday)
+                    || (d == 6 && m == Month.April)
+                    // Dragon Boat Festival
+                    || (d == 9 && m == Month.June)
+                    // Mid-Autumn Festival
+                    || (d == 15 && m == Month.September)
                     )
                 {
                     return false;

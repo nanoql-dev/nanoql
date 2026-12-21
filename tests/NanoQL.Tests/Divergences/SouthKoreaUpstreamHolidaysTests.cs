@@ -7,11 +7,13 @@ namespace NanoQL.Tests.Divergences;
 
 /// <summary>
 /// South Korea's 2026 holiday changes: Constitution Day again from 2026, Monday substitutes for it and for Labour Day,
-/// the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039. QuantLib 1.44 keeps Constitution
-/// Day to 2007 and has none of the rest (<c>southkorea.cpp:68</c>, <c>:74-75</c>, <c>:191</c>); QuantLib's master adds
-/// them (#3037, <c>a912259e3</c>), with the dates in both test cases' lists to 2050, which nanoql takes ahead of the
-/// pin, as a fix. The dates below are upstream's added lines, the same in both lists; QuantLib 1.44 holds each a
-/// business day.
+/// the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039; and the temporary public holidays
+/// of May 6th, 2016, and October 2nd, 2017, in the settlement calendar. QuantLib 1.44 keeps Constitution Day to 2007
+/// and has none of 2026's rest (<c>southkorea.cpp:68</c>, <c>:74-75</c>, <c>:191</c>), and holds the two temporary days
+/// as the exchange's alone (<c>:290-291</c>); QuantLib's master adds 2026's (#3037, <c>a912259e3</c>), with the dates
+/// in both test cases' lists to 2050, and moves the two days to the settlement calendar (#3170, <c>a51d49032</c>), with
+/// them in the settlement case's list, which nanoql takes ahead of the pin, as a fix. The dates below are upstream's
+/// added lines, 2026's the same in both lists; QuantLib 1.44 holds each of 2026's a business day.
 /// </summary>
 public class SouthKoreaUpstreamHolidaysTests
 {
@@ -65,5 +67,16 @@ public class SouthKoreaUpstreamHolidaysTests
         {
             Assert.True(c.IsHoliday(date), $"{date}");
         }
+    }
+
+    [Theory]
+    [InlineData(SouthKoreaMarket.Settlement)] // 1.44: business days
+    [InlineData(SouthKoreaMarket.KRX)] // holidays in 1.44 too
+    public void TheTemporaryHolidaysOf2016And2017(SouthKoreaMarket market)
+    {
+        // Upstream: QuantLib's master's lines for #3170 (calendars.cpp's testSouthKoreanSettlement)
+        var c = new SouthKorea(market);
+        Assert.True(c.IsHoliday(new Date(6, Month.May, 2016)));
+        Assert.True(c.IsHoliday(new Date(2, Month.October, 2017)));
     }
 }

@@ -7,11 +7,12 @@ namespace NanoQL.Tests.Divergences;
 
 /// <summary>
 /// Taiwan's moves to a Friday or a Monday since 2015, as rules, and Teachers' Day, Taiwan Retrocession Day and
-/// Constitution Day from 2025. QuantLib 1.44 lacks the three days and moves its holidays only where its year-by-year
-/// data list the adjusted day (<c>taiwan.cpp:36-502</c>); QuantLib's master writes the moves as rules in place of the
-/// data's adjusted days and adds the three days (#2920, <c>915bfffff</c>), with twenty-three new test lines, which
-/// nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside
-/// them.
+/// Constitution Day from 2025; and 2027's holidays. QuantLib 1.44 lacks the three days, moves its holidays only where
+/// its year-by-year data list the adjusted day, and ends its data in 2026 (<c>taiwan.cpp:36-502</c>); QuantLib's master
+/// writes the moves as rules in place of the data's adjusted days and adds the three days (#2920, <c>915bfffff</c>),
+/// with twenty-three new test lines, and adds 2027's data (#3129, <c>49db97026</c>), with a check of every weekday of
+/// the year, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are
+/// recorded beside them.
 /// </summary>
 public class TaiwanUpstreamHolidaysTests
 {
@@ -52,6 +53,33 @@ public class TaiwanUpstreamHolidaysTests
         foreach (Date date in adjusted)
         {
             Assert.True(calendar.IsHoliday(date), $"{date}");
+        }
+    }
+
+    [Fact]
+    public void AllTheWeekdayHolidaysOf2027()
+    {
+        // Upstream: QuantLib's master's lines for #3129 (calendars.cpp's testTaiwanCalendar); 1.44 has January 1st
+        // alone
+        var calendar = new Taiwan(TaiwanMarket.TSEC);
+        Date[] holidays2027 =
+        [
+            new(1, Month.January, 2027), new(2, Month.February, 2027), new(3, Month.February, 2027),
+            new(4, Month.February, 2027), new(5, Month.February, 2027), new(8, Month.February, 2027),
+            new(9, Month.February, 2027), new(10, Month.February, 2027), new(1, Month.March, 2027),
+            new(5, Month.April, 2027), new(6, Month.April, 2027), new(30, Month.April, 2027),
+            new(9, Month.June, 2027), new(15, Month.September, 2027), new(28, Month.September, 2027),
+            new(11, Month.October, 2027), new(25, Month.October, 2027), new(24, Month.December, 2027),
+            new(31, Month.December, 2027),
+        ];
+        for (var d = new Date(1, Month.January, 2027); d <= new Date(31, Month.December, 2027); d += 1)
+        {
+            if (d.Weekday is Weekday.Saturday or Weekday.Sunday)
+            {
+                continue;
+            }
+
+            Assert.True(calendar.IsHoliday(d) == holidays2027.Contains(d), $"{d}");
         }
     }
 }

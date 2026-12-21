@@ -356,6 +356,18 @@ Facts:
 - `AWindowOpeningOnTheReferenceDateIsQuantLibs`
 - `ANodesRefusalRefusesTheWindow`
 
+## ArgentinaUpstreamHolidaysTests
+
+[`Divergences/ArgentinaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/ArgentinaUpstreamHolidaysTests.cs)
+
+Argentina's holidays since 2007 and Christmas. QuantLib 1.44 has neither Christmas nor Carnival, the Day of Remembrance for Truth and Justice, Malvinas Day, General Güemes' day or National Sovereignty Day, and keeps General Belgrano's day on June's third Monday every year (`argentina.cpp:37-62`); QuantLib's master adds them, Christmas in every year and each of the others from its first, and moves General Belgrano's day to June 20th from 2012 (#3196, `efb5c9bd0`), with eighteen new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheHolidaysSince2007AndChristmas`
+- `GeneralBelgranosDayMovesIn2012AndTheBridgeDayOf2023`
+- `EachHolidaysFirstYear`
+
 ## AsianDuplicateFixingsTests
 
 [`Divergences/AsianDuplicateFixingsTests.cs`](../tests/NanoQL.Tests/Divergences/AsianDuplicateFixingsTests.cs)
@@ -443,6 +455,16 @@ Facts:
 
 - `ThePricesAreOnTheSectionsOwnLevel`
 - `TheRecentredPricesAreOnTheSectionsOwnLevel`
+
+## AustraliaUpstreamHolidaysTests
+
+[`Divergences/AustraliaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/AustraliaUpstreamHolidaysTests.cs)
+
+Sydney's bank holidays around ANZAC Day, and its APEC holiday of 2007, in Australia's settlement calendar. QuantLib 1.44 has April 25th alone, whichever weekday it falls on (`australia.cpp:58-59`); QuantLib's master adds the Monday after a Sunday April 25th up to 2010, Tuesday April 26th, 2011, after an Easter Monday on the 25th, the additional holidays of April 27th, 2026, and April 26th, 2027, and September 7th, 2007 (#3133, `506c7b5bd`), which nanoql takes ahead of the pin, as a fix. Upstream's change has no test lines, so the dates below are nanoql's, from its rules; QuantLib 1.44's answers are recorded beside them. The exchange's calendar has none of the days, in either.
+
+Facts:
+
+- `TheSettlementHolidaysAroundAnzacDayAndTheApecHoliday`
 
 ## AverageBasketPayoffWeightCountTests
 
@@ -4575,11 +4597,23 @@ Facts:
 
 [`Divergences/IndiaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/IndiaUpstreamHolidaysTests.cs)
 
-India's 2024 and 2025 stock exchange clearing holidays. QuantLib 1.44's data for the two years lack six of them, Id-E-Milad's moved days among them (`india.cpp:418`, `:454`); QuantLib's master adds them (#3022, `679ef90ed`), with twenty-eight new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+India's stock exchange clearing holidays of 2015 to 2018, 2021, 2022, 2024 and 2025. QuantLib 1.44's data start in 2019 (`india.cpp:279`), lack nine of 2021's and 2022's (`:339`, `:369`), and lack six of 2024's and 2025's, Id-E-Milad's moved days among them (`:418`, `:454`); QuantLib's master adds the last six (#3022, `679ef90ed`), with twenty-eight new test lines, and the earlier years' (#3143, `2bcbddf31`), with two new lists, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
 
 Facts:
 
 - `TheClearingHolidaysOf2024And2025`
+- `TheClearingHolidaysOf2015To2018`
+- `TheClearingHolidaysOf2021And2022`
+
+## IndonesiaUpstreamHolidaysTests
+
+[`Divergences/IndonesiaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/IndonesiaUpstreamHolidaysTests.cs)
+
+Indonesia's 2027 holidays. QuantLib 1.44's year-by-year data end in 2026 (`indonesia.cpp:554-586`), so 2027 has the holidays its rules give alone; QuantLib's master adds the year (#3130, `133eb97f8`), with a check of every weekday of it, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `AllTheWeekdayHolidaysOf2027`
 
 ## InflationCouponPricerSettingTests
 
@@ -6271,6 +6305,16 @@ Facts:
 - `OrderTwoApproachesTheFiniteDifferencesOnAStronglyTimeDependentMarket`
 - `OnAFlatMarketEachOrderIsTheAnalyticBarrierPrice`
 
+## PhilippinesUpstreamHolidaysTests
+
+[`Divergences/PhilippinesUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/PhilippinesUpstreamHolidaysTests.cs)
+
+The Philippines' additional special days of 2027, All Souls' Day and Christmas Eve. QuantLib 1.44 tabulates 2027's predictable festivals alone, the year's proclamation not yet issued (`philippines.cpp:91-94`); QuantLib's master adds the two days that fall on weekdays (#3223, `e826a7c30`), with 2027 in the test case's list, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+
+Facts:
+
+- `TheHolidaysOf2024To2027`
+
 ## PiecewiseIntegralNudgeTests
 
 [`Divergences/PiecewiseIntegralNudgeTests.cs`](../tests/NanoQL.Tests/Divergences/PiecewiseIntegralNudgeTests.cs)
@@ -7156,11 +7200,12 @@ Facts:
 
 [`Divergences/SouthKoreaUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/SouthKoreaUpstreamHolidaysTests.cs)
 
-South Korea's 2026 holiday changes: Constitution Day again from 2026, Monday substitutes for it and for Labour Day, the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039. QuantLib 1.44 keeps Constitution Day to 2007 and has none of the rest (`southkorea.cpp:68`, `:74-75`, `:191`); QuantLib's master adds them (#3037, `a912259e3`), with the dates in both test cases' lists to 2050, which nanoql takes ahead of the pin, as a fix. The dates below are upstream's added lines, the same in both lists; QuantLib 1.44 holds each a business day.
+South Korea's 2026 holiday changes: Constitution Day again from 2026, Monday substitutes for it and for Labour Day, the local election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039; and the temporary public holidays of May 6th, 2016, and October 2nd, 2017, in the settlement calendar. QuantLib 1.44 keeps Constitution Day to 2007 and has none of 2026's rest (`southkorea.cpp:68`, `:74-75`, `:191`), and holds the two temporary days as the exchange's alone (`:290-291`); QuantLib's master adds 2026's (#3037, `a912259e3`), with the dates in both test cases' lists to 2050, and moves the two days to the settlement calendar (#3170, `a51d49032`), with them in the settlement case's list, which nanoql takes ahead of the pin, as a fix. The dates below are upstream's added lines, 2026's the same in both lists; QuantLib 1.44 holds each of 2026's a business day.
 
 Facts:
 
 - `TheAddedDatesAreHolidays`
+- `TheTemporaryHolidaysOf2016And2017`
 
 ## SparseIluTests
 
@@ -7675,11 +7720,12 @@ Facts:
 
 [`Divergences/TaiwanUpstreamHolidaysTests.cs`](../tests/NanoQL.Tests/Divergences/TaiwanUpstreamHolidaysTests.cs)
 
-Taiwan's moves to a Friday or a Monday since 2015, as rules, and Teachers' Day, Taiwan Retrocession Day and Constitution Day from 2025. QuantLib 1.44 lacks the three days and moves its holidays only where its year-by-year data list the adjusted day (`taiwan.cpp:36-502`); QuantLib's master writes the moves as rules in place of the data's adjusted days and adds the three days (#2920, `915bfffff`), with twenty-three new test lines, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
+Taiwan's moves to a Friday or a Monday since 2015, as rules, and Teachers' Day, Taiwan Retrocession Day and Constitution Day from 2025; and 2027's holidays. QuantLib 1.44 lacks the three days, moves its holidays only where its year-by-year data list the adjusted day, and ends its data in 2026 (`taiwan.cpp:36-502`); QuantLib's master writes the moves as rules in place of the data's adjusted days and adds the three days (#2920, `915bfffff`), with twenty-three new test lines, and adds 2027's data (#3129, `49db97026`), with a check of every weekday of the year, which nanoql takes ahead of the pin, as a fix. The lines below are upstream's; QuantLib 1.44's answers are recorded beside them.
 
 Facts:
 
 - `TheMovesAndTheThreeHolidaysFrom2025`
+- `AllTheWeekdayHolidaysOf2027`
 
 ## TelescopicValueDatesTests
 

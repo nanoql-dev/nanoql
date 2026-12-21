@@ -62,7 +62,8 @@ namespace NanoQL.Time;
 /// The 2025 presidential election day, June 3rd, 2025, is a holiday, as QuantLib's master has it since 1.44 (#2894);
 /// QuantLib 1.44 misses it: a documented divergence. So are 2026's changes, as QuantLib's master has them (#3037):
 /// Constitution Day again from 2026, Labour Day's and Constitution Day's substitutes on a Monday from 2026, the local
-/// election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039.
+/// election of June 3rd, 2026, and a substitute holiday on May 3rd, 2039; and the settlement calendar's temporary
+/// holidays of May 6th, 2016, and October 2nd, 2017 (#3170), which 1.44 holds for the exchange alone.
 /// </para>
 /// </remarks>
 public sealed class SouthKorea : Calendar
@@ -281,6 +282,8 @@ public sealed class SouthKorea : Calendar
                 // Special holiday: 70 years from Independence Day
                 || (d == 14 && m == Month.August && y == 2015)
                 // Special temporary holiday
+                || (d == 6 && m == Month.May && y == 2016)
+                || (d == 2 && m == Month.October && y == 2017)
                 || (d == 17 && m == Month.August && y == 2020)
                 || (d == 2 && m == Month.October && y == 2023)
                 || (d == 1 && m == Month.October && y == 2024)
@@ -306,7 +309,6 @@ public sealed class SouthKorea : Calendar
                 || (((d == 30 && m == Month.September) || ((d == 1 || d == 2)
                                                     && m == Month.October)) && y == 2020)
                 || ((d == 20 || d == 21 || d == 22) && m == Month.September && y == 2021)
-                || ((d == 9 || d == 10 || d == 11) && m == Month.September && y == 2022)
                 || ((d >= 9 && d <= 12) && m == Month.September && y == 2022)
                 || ((d == 28 || d == 29 || d == 30) && m == Month.September && y == 2023)
                 || ((d == 16 || d == 17 || d == 18) && m == Month.September && y == 2024)
@@ -366,18 +368,10 @@ public sealed class SouthKorea : Calendar
             int d = date.DayOfMonth;
             Weekday w = date.Weekday;
             Month m = date.Month;
-            int y = date.Year;
 
             if (// Year-end closing
                 ((((d == 29 || d == 30) && w == Weekday.Friday) || d == 31)
                  && m == Month.December))
-            {
-                return false;
-            }
-
-            if (// occasional closing days (KRX day)
-                (d == 6 && m == Month.May && y == 2016)
-                || (d == 2 && m == Month.October && y == 2017))
             {
                 return false;
             }
