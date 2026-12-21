@@ -101,6 +101,7 @@ def stage(folder: pathlib.Path, library: pathlib.Path, rid: str, test_exports: b
 
 def metadata(project: dict, version: str) -> str:
     lines = ["Metadata-Version: 2.4", f"Name: {project['name']}", f"Version: {version}", f"Summary: {project['description']}"]
+    lines.append(f"Keywords: {','.join(project['keywords'])}")
     lines.append(f"License-Expression: {project['license']}")
     lines += [f"License-File: {f}" for f in project["license-files"]]
     lines.append(f"Requires-Python: {project['requires-python']}")

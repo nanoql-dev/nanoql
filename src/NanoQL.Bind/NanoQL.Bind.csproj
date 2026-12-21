@@ -6,8 +6,8 @@
   <!-- nanoql-bind: the bindings' generator and native build, a .NET tool (docs/bindings.md). It reads built
        assemblies' metadata without running them; nanoql's own two are copied beside it and are its default input. -->
   <PropertyGroup>
-    <Description>nanoql-bind: the generator and native build behind nanoql's C interface, its Python wheel and its Excel add-in, for a library of your own built on nanoql.</Description>
-    <PackageTags>finance;quantitative-finance;native-aot;bindings;excel</PackageTags>
+    <Description>nanoql-bind: the generator and native build behind nanoql's C interface, its Python wheel and its Excel add-in, for a library of your own built on nanoql. nanoql is derived from QuantLib and checked against it.</Description>
+    <PackageTags>finance;quantitative-finance;native-aot;bindings;excel;quantlib</PackageTags>
     <OutputType>Exe</OutputType>
     <RootNamespace>NanoQL.Bind</RootNamespace>
     <PackAsTool>true</PackAsTool>

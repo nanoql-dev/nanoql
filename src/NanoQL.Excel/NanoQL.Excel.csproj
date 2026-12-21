@@ -11,8 +11,8 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>NanoQL.Excel</RootNamespace>
     <PackageId>NanoQL.Excel</PackageId>
-    <Description>The runtime of nanoql's Excel add-in: handles, conversions, errors and settings for the worksheet functions nanoql-bind generates.</Description>
-    <PackageTags>finance;quantitative-finance;excel;excel-dna</PackageTags>
+    <Description>The runtime of nanoql's Excel add-in: handles, conversions, errors and settings for the worksheet functions nanoql-bind generates. nanoql is derived from QuantLib and checked against it.</Description>
+    <PackageTags>finance;quantitative-finance;excel;excel-dna;quantlib</PackageTags>
     <!-- The add-in exposes the experimental API in its experimental build, behind its opt-in. -->
     <NoWarn>$(NoWarn);NQL0001</NoWarn>
   </PropertyGroup>

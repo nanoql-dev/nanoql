@@ -9,10 +9,10 @@ and market conventions are data, not code.
 - **.NET:** `dotnet add package NanoQL`, and `NanoQL.Extensions` for the conventions' XML format and the instruments
   and models beyond the core.
 - **Python:** `pip install nanoql`.
-- **C and C++:** `nanoql-2.3.1-<platform>-c-api` on
-  [the release](https://github.com/nanoql-dev/nanoql/releases/tag/v2.3.1): the C and C++ headers, the library, its
+- **C and C++:** `nanoql-2.3.2-<platform>-c-api` on
+  [the release](https://github.com/nanoql-dev/nanoql/releases/tag/v2.3.2): the C and C++ headers, the library, its
   CMake package and the notices ([C++](docs/cpp.md)).
-- **Excel:** `nanoql-excel-2.3.1-win-x64.zip` on the release: the add-ins and five example workbooks.
+- **Excel:** `nanoql-excel-2.3.2-win-x64.zip` on the release: the add-ins and five example workbooks.
 
 nanoql's first public release is 2.0, the whole library rather than a preview. Its versions have two parts, and a
 third only for a fix: a minor release adds, and nothing stable is removed until it has been deprecated for at least two
@@ -48,16 +48,14 @@ library runs there.
 <!-- validation statement: written by tools/docs/validation-report.py -->
 Checked against QuantLib 1.44 on Windows x64.
 
-- **The vectors:** 3,348,122 reference outputs in 1,169 vector files, of which four files and 39,887 outputs check
+- **The vectors:** 3,347,759 reference outputs in 1,170 vector files, of which four files and 39,887 outputs check
   QLNet's additions against QLNet 1.13.2. Each output agrees within a relative 1e-10 of the larger of the two values and
   the output's scale (an amount's is its notional), except 4,854 (0.14%) held to a documented looser tolerance.
 - **The tests:** QuantLib's own tests, ported at QuantLib's tolerances.
-- **The types:** 2,265 of the 2,266 public types with executable code are run by a QuantLib-checked test, QLNet's
-  additions by a QLNet-checked one. The one apart, `FactorReductionFunctions`, every output of which is QuantLib's
-  defect fixed, is checked by its own tests. 319 more are listed apart, 291 with no executable code and 28 own-tested
-  (22 of them extensions, five experimental and one a term structure), and three are equality-only. 89.0% of the ported
-  lines are covered.
-- **The divergences:** 738 documented divergences, 722 from QuantLib and 16 from QLNet, each with its own test class.
+- **The types:** All 2,266 public types with executable code are run by a QuantLib-checked test, QLNet's additions by a
+  QLNet-checked one. 319 more are listed apart, 291 with no executable code and 28 own-tested (22 of them extensions,
+  five experimental and one a term structure), and three are equality-only. 89.1% of the ported lines are covered.
+- **The divergences:** 758 documented divergences, 742 from QuantLib and 16 from QLNet, each with its own test class.
 <!-- end of the validation statement -->
 
 ## License

@@ -50,10 +50,7 @@ VECTORS = re.compile(r"^total\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+\((\
 VECTOR_ROW = re.compile(r"^(\S+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)$", re.M)
 WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 # Why a public type with code that no QuantLib-checked test runs is checked otherwise; a new one stops the script.
-UNCOVERED_REASONS = {
-    "FactorReductionFunctions":
-        "every output of which is QuantLib's defect fixed, is checked by its own tests",
-}
+UNCOVERED_REASONS = {}
 
 
 def load_check_coverage(root):
@@ -245,7 +242,8 @@ def statement(facts, rows, uncovered):
         "looser tolerance.",
         "- **The tests:** QuantLib's own tests, ported at QuantLib's tolerances.",
     ]
-    types_line = (f"- **The types:** {run:,} of the {types:,} public types with executable code are run by a "
+    ran = f"All {types:,}" if run == types else f"{run:,} of the {types:,}"
+    types_line = (f"- **The types:** {ran} public types with executable code are run by a "
                   "QuantLib-checked test, QLNet's additions by a QLNet-checked one.")
     for u in uncovered:
         types_line += f" The one apart, `{u.rsplit('.', 1)[-1]}`, {UNCOVERED_REASONS[u]}."

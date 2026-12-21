@@ -429,7 +429,7 @@ class Overloads(unittest.TestCase):
 class Misc(unittest.TestCase):
     def test_versions(self):
         self.assertEqual(nanoql.abi_version(), 2003)
-        self.assertEqual(nanoql.version(), "2.3.1")
+        self.assertEqual(nanoql.version(), "2.3.2")
         today = nanoql.Date.todays_date()
         self.assertGreater(today, datetime.date(2025, 1, 1))
 

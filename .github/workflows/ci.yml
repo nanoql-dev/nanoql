@@ -759,6 +759,8 @@ jobs:
           python -I tools/upstream-diff.py --self-test
           python -I tools/gates.py --self-test
           python -I tools/check-coverage.py --self-test
+      - name: The release's inspection, its self-test
+        run: python -I tools/release/inspect.py --self-test
 
   coverage:
     name: Coverage

@@ -4,7 +4,7 @@ The notable changes in each release of nanoql. The format follows
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the versions follow nanoql's own rule (Versions,
 below).
 
-## [Unreleased]
+## [2.3.2] - 2026-12-22
 
 ### Added
 
@@ -34,6 +34,9 @@ below).
   first (`--members`, `--full-rest`). A change to a type no tagged test names now has the type read, the
   bit-identical reading gives the wheel's, the harness's and QLNet's files apart, and `--stop` ends a run with its
   test processes.
+- **The listings on NuGet and PyPI** say that nanoql is derived from QuantLib and checked against it, and each package
+  takes the `quantlib` tag; the wheel has the `NanoQL` package's tags as its keywords (#32). The release's inspection,
+  `tools/release/inspect.py`, refuses any other wording that names QuantLib.
 
 ### Fixed
 
@@ -61,10 +64,6 @@ below).
     4th and 6th before 2007; and September 12th, 2001, in the US government bond and SOFR calendars.
 - **The ECB's reserve maintenance dates for 2025 to 2028,** as QuantLib's development branch has them: every date
   after December 18th, 2024, was refused.
-- **`PeriodParser`** refuses a string of more than 50 characters, and one with no unit letter left at once, as QuantLib
-  1.44.1 does (its #3213). 2.3.1's time on a long string grew with the square of its length, to seconds at a few hundred
-  thousand characters, which mattered to a program reading untrusted text of any length. A valid period of more than 50
-  characters, `1D` written thirty times, was read before and is now refused.
 - **A fresh clone on Windows** failed two checks on its line endings alone, `reproduce.py conventions/` and
   `nanoql-bind check`: Git for Windows checks text files out with CRLF unless told otherwise, and only a few files
   were pinned to LF. Every text file now checks out LF on every system. A clone made before the fix gets LF with
@@ -85,6 +84,38 @@ below).
 - **CI's bindings jobs** failed when Maven Central refused the Maven download with HTTP 429, as it does at times for
   GitHub's shared runners. They now keep the archive in GitHub's cache, keyed by its SHA-512, and retry a refused
   download five times, 30 seconds apart.
+
+### Security
+
+- **`PeriodParser`** refuses a string of more than 50 characters, and one with no unit letter left at once, as QuantLib
+  1.44.1 does (its #3213). 2.3.1's time on a long string grew with the square of its length, to seconds at a few hundred
+  thousand characters, which mattered to a program reading untrusted text of any length. A valid period of more than 50
+  characters, `1D` written thirty times, was read before and is now refused.
+
+### Known limits
+
+- **India's stock exchange holidays end in 2026:** QuantLib's development branch has no 2027 list yet, so from January
+  1st, 2027, `India.NSE` has only the holidays its rules give, the fixed dates and Good Friday. Until a release takes
+  the list, add the dates the exchange publishes in a conventions file, as #17 shows.
+- The Excel add-ins are unsigned. A firm whose Excel requires add-ins signed by a trusted publisher signs the `.xll`
+  with its own certificate.
+- The add-ins run on the .NET 10 Desktop Runtime, Excel-DNA's just-in-time path, not compiled to native code.
+- The Function Wizard shows some functions' argument names cut short, since Excel takes a function's argument names
+  as one text of 255 characters at most: `nqlOISRateHelper`, `nqlOISRateHelper2`, `nqlOvernightIndexedCoupon` and
+  `nqlSabrSwaptionVolatilityCube`, and in the experimental add-in `nqlConstNotionalCrossCurrencyBasisSwapRateHelper`
+  and `nqlMtMCrossCurrencyBasisSwapRateHelper` too. Each still takes every argument.
+- The bindings, the C++ layer among them, cover Windows x64 and Arm64, Linux x64 and Arm64 (glibc 2.28 or later) and
+  macOS on Apple silicon (14 or later); Intel Macs have none, though nanoql's .NET library runs there.
+- A .NET app of your own published with Native AOT for `osx-arm64` carries .NET 10's unwind fault
+  ([dotnet/runtime#135616](https://github.com/dotnet/runtime/issues/135616)) until .NET ships its fix;
+  `nanoql-bind fix-unwind` corrects its object before the link (the bindings guide, "On macOS").
+- macOS's C archive isn't notarized: a browser download opened in Finder carries the quarantine attribute into its
+  folder, which `xattr -dr com.apple.quarantine <folder>` clears.
+- On macOS, a caller of the C library through its own libffi (ctypes, cffi's ABI mode, JNA) misreads a by-value period
+  that five functions take on the stack, until its libffi carries the fix of libffi issue #750; nanoql's Python package
+  and callers compiled by clang are unaffected (the bindings guide, "C and C++").
+- Python 3.11 or later; NumPy 1.26 or later, 2.3 or later on Windows Arm64.
+- The Java layer is built and tested in the repository and not released.
 
 ## [2.3.1] - 2026-11-09
 
@@ -334,7 +365,7 @@ QuantLib's are sealed by their use:
 - Python 3.11 or later.
 - The Java and C++ layers are built and tested in the repository and not released; C++ includes `nanoql.h` as it is.
 
-[Unreleased]: https://github.com/nanoql-dev/nanoql/compare/v2.3.1...main
+[2.3.2]: https://github.com/nanoql-dev/nanoql/releases/tag/v2.3.2
 [2.3.1]: https://github.com/nanoql-dev/nanoql/releases/tag/v2.3.1
 [2.3]: https://github.com/nanoql-dev/nanoql/releases/tag/v2.3
 [2.2]: https://github.com/nanoql-dev/nanoql/releases/tag/v2.2

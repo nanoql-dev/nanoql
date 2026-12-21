@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The nanoql Authors
 # SPDX-License-Identifier: Apache-2.0
 """The installed wheel's check (docs/bindings.md, "Python"): it imports, prices a swap through a bound engine, ends with
-no live handle once Python collects its objects, its metadata names every licence and notices file the wheel carries
-(pyproject.toml's license and license-files), and its description is the package's README, as Markdown.
+no live handle once Python collects its objects, its metadata carries pyproject.toml's description as its summary and
+its keywords, and names every licence and notices file the wheel carries (license and license-files), and its
+description is the package's README, as Markdown.
 
 Usage: python wheel_check.py <pyproject.toml>   (in a fresh environment the wheel was installed into)
 """
@@ -34,6 +35,8 @@ def main() -> int:
 
     project = tomllib.loads(open(sys.argv[1], encoding="utf-8").read())["project"]
     meta = importlib.metadata.distribution("nanoql")
+    assert meta.metadata.get("Summary") == project["description"], meta.metadata.get("Summary")
+    assert meta.metadata.get("Keywords") == ",".join(project["keywords"]), meta.metadata.get("Keywords")
     expression = meta.metadata.get("License-Expression")
     assert expression == project["license"], expression
     assert meta.metadata.get_all("License-File") == project["license-files"], meta.metadata.get_all("License-File")
@@ -53,7 +56,7 @@ def main() -> int:
     assert dotnet.lstrip().startswith(b"The MIT License") and b".NET Foundation" in dotnet, "dotnet/LICENSE.TXT isn't .NET's MIT licence"
     print(f"the wheel: nanoql {meta.version} from {nanoql.__file__}; a 5Y swap's fixed rate {rate!r}; 0 live handles; "
           f"{len(carried)} notices files, .NET's the MIT licence, the expression naming {project['license'].count(' AND ') + 1} licences; "
-          f"the description the README, {len(readme):,} characters")
+          f"{len(project['keywords'])} keywords; the description the README, {len(readme):,} characters")
     return 0
 
 
