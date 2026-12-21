@@ -61,6 +61,10 @@ below).
     4th and 6th before 2007; and September 12th, 2001, in the US government bond and SOFR calendars.
 - **The ECB's reserve maintenance dates for 2025 to 2028,** as QuantLib's development branch has them: every date
   after December 18th, 2024, was refused.
+- **`PeriodParser`** refuses a string of more than 50 characters, and one with no unit letter left at once, as QuantLib
+  1.44.1 does (its #3213). 2.3.1's time on a long string grew with the square of its length, to seconds at a few hundred
+  thousand characters, which mattered to a program reading untrusted text of any length. A valid period of more than 50
+  characters, `1D` written thirty times, was read before and is now refused.
 - **A fresh clone on Windows** failed two checks on its line endings alone, `reproduce.py conventions/` and
   `nanoql-bind check`: Git for Windows checks text files out with CRLF unless told otherwise, and only a few files
   were pinned to LF. Every text file now checks out LF on every system. A clone made before the fix gets LF with

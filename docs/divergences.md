@@ -6255,6 +6255,18 @@ Facts:
 - `NegatingTheMostNegativeLengthIsRefused`
 - `TheFrequencyOfTheMostNegativeLengthIsRefused`
 
+## PeriodParserLengthTests
+
+[`Divergences/PeriodParserLengthTests.cs`](../tests/NanoQL.Tests/Divergences/PeriodParserLengthTests.cs)
+
+Long strings given to the period parser. QuantLib 1.44's `PeriodParser::parse` has no limit on the string's length and copies what is left of it at each period, or at each pass where no unit letter is left (`dataparsers.cpp:47-55`), so its time grows with the square of the length. QuantLib 1.44.1 refuses a string of more than 50 characters, and one with no unit left at once (#3213, `fd8139934`), which nanoql takes ahead of the pin, as a fix. On a string of 2 to 50 characters the fix changes no answer, only a refusal's text; upstream's new one lacks the space before the rest of the string.
+
+Facts:
+
+- `AStringOfFiftyCharactersIsTheLongestRead`
+- `ALongStringIsRefusedBeforeItIsRead`
+- `AStringWithNoUnitLeftIsRefusedThere`
+
 ## PeriodTextTests
 
 [`Divergences/PeriodTextTests.cs`](../tests/NanoQL.Tests/Divergences/PeriodTextTests.cs)

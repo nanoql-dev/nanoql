@@ -19,7 +19,9 @@ namespace NanoQL.Utilities;
 /// Each period is a number, optionally signed, and a unit letter (D, W, M or Y, in either case); periods follow each
 /// other and add up. QuantLib reads the number with <c>std::stoi</c> from the first sign or digit, so it skips text
 /// before it and after it ("x5D" and "5xD" both parse as 5D, <c>dataparsers.cpp:77-81</c>): here a number whose text
-/// isn't an optional sign and digits is refused, a documented divergence.
+/// isn't an optional sign and digits is refused, a documented divergence. A string of more than 50 characters is
+/// refused, and one with no unit letter left at once, as QuantLib 1.44.1 does (#3213): QuantLib 1.44 cuts such a string
+/// down piece by piece, in a time that grows with the square of its length, a documented divergence too.
 /// </remarks>
 public static class PeriodParser
 {
@@ -30,7 +32,8 @@ public static class PeriodParser
     /// <param name="str">The string.</param>
     /// <returns>The sum of the periods.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="str"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The string isn't a sequence of periods.</exception>
+    /// <exception cref="ArgumentException">The string isn't a sequence of periods, or has more than 50 characters.
+    /// </exception>
     public static Period Parse(string str)
     {
         ArgumentNullException.ThrowIfNull(str);
@@ -39,14 +42,23 @@ public static class PeriodParser
             throw new ArgumentException("period string length must be at least 2", nameof(str));
         }
 
+        if (!(str.Length <= 50))
+        {
+            throw new ArgumentException("period string length can be at most 50", nameof(str));
+        }
+
         var subStrings = new List<string>();
         string reducedString = str;
 
         int reducedStringDim = 100000, maxIter = 0;
         while (reducedStringDim > 0)
         {
-            // where no unit is left, QuantLib's npos + 1 wraps to 0, as -1 + 1 is 0 here
             int iPos = reducedString.IndexOfAny(UnitLetters);
+            if (!(iPos >= 0))
+            {
+                throw new ArgumentException($"no units found while parsing {reducedString}", nameof(str));
+            }
+
             int subStringDim = iPos + 1;
             reducedStringDim = reducedString.Length - subStringDim;
             subStrings.Add(reducedString[..subStringDim]);
